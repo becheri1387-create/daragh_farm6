@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#166534">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>دستیار هوشمند مزرعه درق</title>
+<style>
+  :root {
+    --bg: #f3f6f4; --card: #ffffff; --soft: #eef3ef;
+    --primary: #166534; --primary-soft: #dcfce7;
+    --blue: #0369a1; --blue-soft: #e0f2fe;
+    --amber: #b45309; --amber-soft: #fef3c7;
+    --red: #b91c1c; --red-soft: #fee2e2;
+    --text: #111827; --muted: #6b7280;
+    --border: #d1d5db; --border-lt: #e5e7eb;
+    --radius: 14px; --shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: Vazirmatn, Tahoma, system-ui, sans-serif;
+    font-size: 14px; line-height: 1.55; overflow-x: hidden;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: 13.5px; color: var(--text); }
+  .hidden { display: none !important; }
+
+  /* Header */
+  .app-hdr {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(135deg, #14532d, #166534);
+    color: #fff; padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+  }
+  .hdr-title { font-size: 15px; font-weight: 800; }
+  .hdr-sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+  .hdr-weather {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 12px; padding: 5px 9px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; text-align: right; flex-shrink: 0;
+  }
+  .hdr-w-ico { font-size: 20px; line-height: 1; }
+  .hdr-w-info { display: flex; flex-direction: column; line-height: 1.2; }
+  .hdr-w-temp { font-size: 13.5px; font-weight: 800; }
+  .hdr-w-desc { font-size: 10.5px; opacity: 0.92; max-width: 78px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Main & Bottom Nav */
+  .app-main { padding: 10px 10px 84px; max-width: 720px; margin: 0 auto; }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: #fff; border-top: 1px solid var(--border-lt);
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    padding: 4px 2px max(6px, env(safe-area-inset-bottom));
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .nav-btn {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; padding: 6px 2px; border-radius: 10px; cursor: pointer;
+    font-size: 10.5px; font-weight: 700; min-height: 50px;
+  }
+  .nav-btn .ico { font-size: 18px; line-height: 1; }
+  .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--card); border: 1px solid var(--border-lt);
+    border-radius: var(--radius); padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .card-title { font-size: 14.5px; font-weight: 800; color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .flex-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  @media (min-width: 480px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+  /* Switchers */
+  .home-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--card); border: 1.5px solid var(--border-lt);
+    border-radius: var(--radius); padding: 6px; margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  .home-switch-btn {
+    min-height: 46px; border-radius: 10px; border: 1.5px solid transparent;
+    background: var(--soft); color: var(--text); font-size: 13.5px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .home-switch-btn.active { background: var(--primary); color: #fff; }
+  .subtabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
+  .subtabs.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .subtab {
+    padding: 8px 6px; min-height: 40px; border-radius: 10px; border: 1.5px solid var(--border-lt);
+    background: var(--soft); font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Buttons, Chips & Inputs */
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 12px; min-height: 40px;
+    font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
+    justify-content: center; gap: 5px; text-decoration: none;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-sm { padding: 6px 9px; min-height: 36px; font-size: 12px; }
+  .btn-block { width: 100%; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-outline { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+
+  .chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip {
+    background: var(--soft); color: var(--text); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700;
+    cursor: pointer; min-height: 34px;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .form-group { margin-bottom: 8px; }
+  .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .form-control {
+    width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: #fff; outline: none;
+  }
+  .form-control:focus { border-color: var(--primary); }
+
+  /* Badges, Alerts, Metrics */
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge-green { background: var(--primary-soft); color: var(--primary); }
+  .badge-blue { background: var(--blue-soft); color: var(--blue); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .badge-red { background: var(--red-soft); color: var(--red); }
+
+  .alert { padding: 10px; border-radius: 10px; font-size: 12.5px; margin-bottom: 8px; }
+  .alert-green { background: var(--primary-soft); color: #14532d; border: 1px solid #bbf7d0; }
+  .alert-blue { background: var(--blue-soft); color: #0c4a6e; border: 1px solid #bae6fd; }
+  .alert-amber { background: var(--amber-soft); color: #78350f; border: 1px solid #fde68a; }
+  .alert-red { background: var(--red-soft); color: #7f1d1d; border: 1px solid #fecaca; }
+
+  .metric { background: var(--soft); border: 1px solid var(--border-lt); border-radius: 10px; padding: 7px; text-align: center; }
+  .metric-lbl { font-size: 11px; color: var(--muted); }
+  .metric-val { font-size: 14px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+  /* SimpleTileMap */
+  .map-box {
+    position: relative; width: 100%; height: 310px; border-radius: 12px;
+    overflow: hidden; background: #1f2937; touch-action: none; user-select: none;
+    border: 1.5px solid var(--border);
+  }
+  .map-stage { position: absolute; inset: 0; will-change: transform; }
+  .tile-layer { position: absolute; inset: 0; }
+  .tile-img { position: absolute; width: 256px; height: 256px; pointer-events: none; user-select: none; }
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .map-ctrls { position: absolute; top: 8px; left: 8px; z-index: 10; display: flex; flex-direction: column; gap: 5px; }
+  .map-ctrl {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.15);
+    background: rgba(255,255,255,0.95); font-size: 16px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .map-crosshair {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    width: 28px; height: 28px; pointer-events: none; z-index: 8;
+  }
+  .map-crosshair::before, .map-crosshair::after { content: ""; position: absolute; background: #ef4444; box-shadow: 0 0 2px #fff; }
+  .map-crosshair::before { top: 13px; left: 0; right: 0; height: 2px; }
+  .map-crosshair::after { left: 13px; top: 0; bottom: 0; width: 2px; }
+  .map-coords {
+    position: absolute; bottom: 6px; right: 6px; z-index: 9;
+    background: rgba(17,24,39,0.78); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 6px; direction: ltr;
+  }
+  .map-banner {
+    position: absolute; top: 8px; right: 8px; left: 54px; z-index: 9;
+    background: rgba(22,101,52,0.94); color: #fff; font-size: 11.5px; padding: 5px 9px; border-radius: 8px; font-weight: 700;
+  }
+  .map-box.fullscreen {
+    position: fixed !important; inset: 0 !important; z-index: 9990 !important;
+    width: 100vw !important; height: 100vh !important; border-radius: 0 !important; border: none !important;
+  }
+  .map-fs-bar {
+    position: fixed; bottom: 16px; left: 12px; right: 12px; z-index: 9995;
+    display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;
+  }
+
+  /* Items, Thumbs, Chat */
+  .farm-item { border: 1.5px solid var(--border-lt); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: var(--soft); }
+  .farm-item.active { border-color: var(--primary); background: #f0fdf4; }
+  .log-item { border-right: 3px solid var(--primary); background: var(--soft); padding: 7px 9px; border-radius: 8px; margin-bottom: 6px; font-size: 12.5px; }
+  .side-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 8px; background: var(--soft); margin-bottom: 5px; font-size: 12px; }
+  .fert-card { border: 1px solid var(--border-lt); border-radius: 10px; padding: 9px; margin-bottom: 7px; background: var(--soft); font-size: 12.5px; }
+  .photo-req-box { border: 1.5px dashed var(--primary); background: #f8faf9; border-radius: 12px; padding: 10px; }
+  .photo-req-box.err { border-color: var(--red); background: var(--red-soft); }
+  .thumb-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .thumb-wrap { position: relative; width: 82px; height: 82px; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); }
+  .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+  .thumb-del { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(185,28,28,0.9); color: #fff; font-size: 13px; cursor: pointer; }
+  .chat-box { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px 2px; }
+  .msg { max-width: 88%; padding: 9px 11px; border-radius: 12px; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+  .msg-user { align-self: flex-start; background: var(--primary); color: #fff; border-bottom-right-radius: 3px; }
+  .msg-bot { align-self: flex-end; background: var(--soft); color: var(--text); border: 1px solid var(--border-lt); border-bottom-left-radius: 3px; }
+  .prog-bar { width: 100%; height: 8px; background: var(--border-lt); border-radius: 99px; overflow: hidden; margin: 6px 0; }
+  .prog-fill { height: 100%; background: var(--primary); }
+
+  /* Meteoblue */
+  .mb-frame-wrap { position: relative; width: 100%; height: 450px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #eef3ef; }
+  .mb-frame-wrap.fullscreen { position: fixed !important; inset: 0 !important; z-index: 9999 !important; width: 100vw !important; height: 100vh !important; border-radius: 0 !important; border: none !important; }
+  .mb-fs-exit { position: fixed; top: 10px; left: 10px; z-index: 10000; }
+  .mb-frame { width: 100%; height: 100%; border: 0; }
+  .mb-loader { position: absolute; inset: 0; background: rgba(255,255,255,0.92); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; z-index: 5; }
+  .spinner { width: 30px; height: 30px; border: 3px solid var(--border-lt); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Modals & Toast */
+  .modal-bg { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .modal-box { background: #fff; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; border-radius: 16px; padding: 14px; }
+  .toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 300; background: #111827; color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; max-width: 90vw; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- ==================== HEADER ==================== -->
+<header class="app-hdr">
+  <div style="min-width:0;">
+    <div class="hdr-title">🌾 دستیار مزرعه درق</div>
+    <div id="hdr-sub" class="hdr-sub">درق، خراسان شمالی</div>
+  </div>
+  <button type="button" id="hdr-weather-btn" class="hdr-weather" title="مشاهده هواشناسی متابلو">
+    <span id="hdr-w-ico" class="hdr-w-ico">⛅</span>
+    <span class="hdr-w-info">
+      <span id="hdr-w-temp" class="hdr-w-temp">هواشناسی</span>
+      <span id="hdr-w-desc" class="hdr-w-desc">درق</span>
+    </span>
+  </button>
+</header>
+
+<main class="app-main">
+
+  <!-- ==================== TAB 1: خانه ==================== -->
+  <section id="tab-home" class="tab-panel">
+    <div class="home-switch" id="home-switch">
+      <button type="button" class="home-switch-btn active" data-hview="farms">🌾 مزارع من (<span id="farms-cnt">۰</span>)</button>
+      <button type="button" class="home-switch-btn" data-hview="map">🗺️ نقشه و خاک</button>
+    </div>
+
+    <!-- الف) مزارع من -->
+    <div id="home-view-farms">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <div class="card-title" style="margin-bottom:0;">🌾 مزارع من</div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-farm-quick">➕ ثبت سریع مزرعه</button>
+        </div>
+        <div id="farms-list-wrap"></div>
+        <div class="grid-2" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-lt);">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-export-json">📤 پشتیبان JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📥 بازیابی JSON
+            <input type="file" id="in-import-json" accept=".json" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <!-- دفترچه عملیات شمسی -->
+      <div id="logbook-card" class="card hidden">
+        <div class="card-title">📓 دفترچه عملیات شمسی: <span id="log-farm-title"></span></div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">نوع عملیات</label>
+            <select id="log-type" class="form-control">
+              <option value="آبیاری">💧 آبیاری</option>
+              <option value="کوددهی">🧪 کوددهی</option>
+              <option value="سم‌پاشی">⚠️ سم‌پاشی (محاسبه کارنس)</option>
+              <option value="شخم">🚜 شخم</option>
+              <option value="هرس">✂️ هرس</option>
+              <option value="برداشت">🌾 برداشت</option>
+            </select>
+          </div>
+          <div id="log-phi-group" class="form-group hidden">
+            <label class="form-label">دوره کارنس (روز)</label>
+            <input type="number" id="log-phi" class="form-control" value="14" min="0" max="90">
+          </div>
+        </div>
+        <div class="form-group"><input type="text" id="log-note" class="form-control" placeholder="توضیحات عملیات امروز..."></div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-log-add">➕ ثبت در دفترچه امروز</button>
+        <div id="logbook-list" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- ب) نقشه و خاک -->
+    <div id="home-view-map" class="hidden">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <div class="card-title" style="margin-bottom:0;">🗺️ نقشه ماهواره‌ای درق</div>
+          <div class="flex-row" id="m1-base-btns">
+            <button type="button" class="chip active" data-base="google">گوگل</button>
+            <button type="button" class="chip" data-base="esri">Esri</button>
+            <button type="button" class="chip" data-base="osm">OSM</button>
+          </div>
+        </div>
+
+        <div id="map1-box" class="map-box">
+          <div class="map-stage"><div class="tile-layer"></div><svg class="map-svg"></svg></div>
+          <div class="map-ctrls">
+            <button type="button" class="map-ctrl" data-m1="zin">+</button>
+            <button type="button" class="map-ctrl" data-m1="zout">−</button>
+            <button type="button" class="map-ctrl" data-m1="home" title="پرش به درق">🏠</button>
+          </div>
+          <div id="map1-banner" class="map-banner hidden"></div>
+          <div class="map-coords">36.9681, 56.2153 | z14</div>
+        </div>
+
+        <div class="grid-2" style="margin-top:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-m1-draw">✏️ رسم مرز مزرعه</button>
+          <button type="button" class="btn btn-blue btn-sm" id="btn-m1-soil">🧪 آنالیز خاک نقطه/مزرعه</button>
+        </div>
+
+        <div id="m1-draw-bar" class="hidden" style="margin-top:8px; background:var(--primary-soft); padding:8px; border-radius:10px;">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <strong style="font-size:12px; color:var(--primary);">مساحت: <span id="m1-draw-area">۰ م² (۰ هکتار)</span></strong>
+            <span id="m1-draw-pts" class="badge badge-green">۰ نقطه</span>
+          </div>
+          <div class="grid-3">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-m1-save">💾 ذخیره مزرعه</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-m1-undo">↩️ واگرد</button>
+            <button type="button" class="btn btn-red btn-sm" id="btn-m1-cancel">🗑️ پاک/لغو</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- تشخیص نوع و بافت خاک -->
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:6px;">
+          <div class="card-title" style="margin-bottom:0;">🌱 نوع و بافت خاک زمین</div>
+          <span id="soil-src-badge" class="badge badge-blue">SoilGrids / درق</span>
+        </div>
+        <div class="grid-3" style="margin-bottom:6px;">
+          <div class="metric"><div class="metric-lbl">بافت (USDA)</div><div id="soil-class" class="metric-val">--</div></div>
+          <div class="metric"><div class="metric-lbl">اسیدیته (pH)</div><div id="soil-ph" class="metric-val">--</div></div>
+          <div class="metric"><div class="metric-lbl">ماده آلی</div><div id="soil-oc" class="metric-val">--</div></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="metric"><div class="metric-lbl">رس (Clay)</div><div id="soil-clay" class="metric-val">--٪</div></div>
+          <div class="metric"><div class="metric-lbl">شن (Sand)</div><div id="soil-sand" class="metric-val">--٪</div></div>
+          <div class="metric"><div class="metric-lbl">سیلت (Silt)</div><div id="soil-silt" class="metric-val">--٪</div></div>
+        </div>
+        <div id="soil-advice" class="alert alert-green">دکمه «🧪 آنالیز خاک نقطه/مزرعه» را بزنید و روی زمین لمس کنید یا آزمون آفلاین گِل را انجام دهید.</div>
+        <div class="grid-3">
+          <button type="button" class="btn btn-blue btn-sm" id="btn-soil-center">📍 مرکز مزرعه</button>
+          <button type="button" class="btn btn-amber btn-sm" id="btn-soil-ribbon">🖐️ آزمون گِل</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-soil-save">💾 ذخیره روی مزرعه</button>
+        </div>
+
+        <!-- آزمون آفلاین ۳ مرحله‌ای گِل و فیتیله -->
+        <div id="soil-ribbon-box" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-lt);">
+          <div style="font-weight:800; font-size:13px; margin-bottom:6px;">🖐️ آزمون آفلاین ۳ مرحله‌ای گِل و فیتیله سر زمین:</div>
+          <div class="form-group">
+            <label class="form-label">۱. وقتی مشت خاک مرطوب را فشار می‌دهید، گلوله می‌شود؟</label>
+            <select id="rib-q1" class="form-control">
+              <option value="no">خیر، فوری می‌ریزد (شنی)</option>
+              <option value="yes" selected>بله، گلوله می‌شود</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">۲. هنگام فشار بین شست و اشاره، فیتیله چقدر بلند می‌شود؟</label>
+            <select id="rib-q2" class="form-control">
+              <option value="short">کوتاه‌تر از ۲.۵ سانت (لومی)</option>
+              <option value="med" selected>بین ۲.۵ تا ۵ سانت (لوم رسی)</option>
+              <option value="long">بلندتر از ۵ سانت (رسی سنگین)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">۳. حس زیر انگشت خیس چگونه است؟</label>
+            <select id="rib-q3" class="form-control">
+              <option value="gritty">زبر و دانه‌دار (شن غالب)</option>
+              <option value="smooth">نرم و صابونی (سیلت غالب)</option>
+              <option value="balanced" selected>متعادل</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-rib-calc">تشخیص و ثبت بافت خاک</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: متراژ (۱۰۰٪ دستی) ==================== -->
+  <section id="tab-measure" class="tab-panel hidden">
+    <div class="subtabs" id="meas-subtabs">
+      <button type="button" class="subtab active" data-msub="map">🗺️ متراژ دستی روی نقشه</button>
+      <button type="button" class="subtab" data-msub="manual">📏 عدد اضلاع (متر و طناب)</button>
+    </div>
+
+    <!-- زیرتب ۱: متراژ دستی روی نقشه -->
+    <div id="msub-map" class="card">
+      <div class="flex-between" style="margin-bottom:6px;">
+        <div class="card-title" style="margin-bottom:0;">🗺️ متراژ دستی روی نقشه</div>
+        <button type="button" class="chip" id="btn-jerib-toggle">جریب: ۱۰۰۰ م²</button>
+      </div>
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div class="flex-row" id="meas-mode-chips">
+          <button type="button" class="chip active" data-mmode="cross">🎯 نشانه مرکزی (مگسک)</button>
+          <button type="button" class="chip" data-mmode="tap">👆 لمس مستقیم</button>
+        </div>
+        <div class="flex-row" id="m2-base-btns">
+          <button type="button" class="chip active" data-m2base="google">گوگل</button>
+          <button type="button" class="chip" data-m2base="esri">Esri</button>
+          <button type="button" class="chip" data-m2base="osm">OSM</button>
+        </div>
+      </div>
+
+      <div id="map2-box" class="map-box">
+        <div class="map-stage"><div class="tile-layer"></div><svg class="map-svg"></svg></div>
+        <div id="map2-cross" class="map-crosshair"></div>
+        <div class="map-ctrls">
+          <button type="button" class="map-ctrl" data-m2="zin">+</button>
+          <button type="button" class="map-ctrl" data-m2="zout">−</button>
+          <button type="button" class="map-ctrl" data-m2="home" title="مرکز درق">🏠</button>
+          <button type="button" class="map-ctrl" data-m2="fs" title="تمام‌صفحه">⛶</button>
+        </div>
+        <div class="map-coords">36.9681, 56.2153 | z15</div>
+      </div>
+
+      <div id="map2-fs-bar" class="map-fs-bar hidden">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-m2-fs-add">➕ ثبت این گوشه</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-m2-fs-undo">↩️ واگرد</button>
+        <button type="button" class="btn btn-red btn-sm" id="btn-m2-fs-exit">✖ خروج از تمام‌صفحه</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-meas-add">➕ ثبت این گوشه</button>
+        <button type="button" class="btn btn-blue btn-sm" id="btn-meas-save">💾 ذخیره در مزارع من</button>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-meas-undo">↩️ واگرد گوشه آخر</button>
+        <button type="button" class="btn btn-red btn-sm" id="btn-meas-clear">🗑️ پاک کردن همه</button>
+      </div>
+
+      <div class="grid-3" style="margin-top:10px;">
+        <div class="metric"><div class="metric-lbl">مترمربع (m²)</div><div id="meas-sqm" class="metric-val">۰</div></div>
+        <div class="metric"><div class="metric-lbl">هکتار (ha)</div><div id="meas-ha" class="metric-val">۰</div></div>
+        <div class="metric"><div class="metric-lbl">جریب</div><div id="meas-jerib" class="metric-val">۰</div></div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div class="metric"><div class="metric-lbl">محیط کل (متر)</div><div id="meas-perim" class="metric-val">۰</div></div>
+        <div class="metric"><div class="metric-lbl">طول ضلع آخر (متر)</div><div id="meas-last" class="metric-val">۰</div></div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <button type="button" class="btn btn-outline btn-sm btn-block" id="btn-toggle-sides">📋 لیست گوشه‌ها و طول اضلاع (<span id="meas-pts-cnt">۰</span>) ▾</button>
+        <div id="meas-sides-wrap" class="hidden" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <!-- زیرتب ۲: عدد اضلاع (متر و طناب) -->
+    <div id="msub-manual" class="card hidden">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div class="card-title" style="margin-bottom:0;">📏 عدد اضلاع (متر و طناب)</div>
+        <button type="button" class="chip" id="btn-jerib-toggle2">جریب: ۱۰۰۰ م²</button>
+      </div>
+      <div class="chips-row" id="man-shape-chips">
+        <button type="button" class="chip active" data-shape="rect">مستطیل</button>
+        <button type="button" class="chip" data-shape="quad4">چهارضلعی ۴ ضلع</button>
+        <button type="button" class="chip" data-shape="tri">مثلث دقیق (هرون)</button>
+        <button type="button" class="chip" data-shape="quaddiag">چهارضلعی + قطر</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label" id="mlbl-a">طول (متر)</label><input type="number" step="0.01" min="0" id="man-a" class="form-control" placeholder="مثلاً: 100"></div>
+        <div class="form-group"><label class="form-label" id="mlbl-b">عرض (متر)</label><input type="number" step="0.01" min="0" id="man-b" class="form-control" placeholder="مثلاً: 50"></div>
+      </div>
+      <div class="grid-2 hidden" id="man-row-cd">
+        <div class="form-group"><label class="form-label">ضلع سوم (متر)</label><input type="number" step="0.01" min="0" id="man-c" class="form-control" placeholder="متر"></div>
+        <div class="form-group" id="man-grp-d"><label class="form-label">ضلع چهارم (متر)</label><input type="number" step="0.01" min="0" id="man-d" class="form-control" placeholder="متر"></div>
+      </div>
+      <div class="form-group hidden" id="man-grp-diag">
+        <label class="form-label">طول قطر بین گوشه ۱ و ۳ (متر)</label>
+        <input type="number" step="0.01" min="0" id="man-diag" class="form-control" placeholder="مثلاً: 112">
+      </div>
+      <div id="man-err" class="alert alert-red hidden"></div>
+
+      <div class="grid-2" style="margin-top:6px;">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-man-calc">🧮 محاسبه مساحت</button>
+        <button type="button" class="btn btn-blue btn-sm" id="btn-man-save">💾 ذخیره در مزارع من</button>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="metric"><div class="metric-lbl">مترمربع (m²)</div><div id="man-sqm" class="metric-val">۰</div></div>
+        <div class="metric"><div class="metric-lbl">هکتار (ha)</div><div id="man-ha" class="metric-val">۰</div></div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <div class="metric"><div class="metric-lbl">جریب</div><div id="man-jerib" class="metric-val">۰</div></div>
+        <div class="metric"><div class="metric-lbl">محیط (متر)</div><div id="man-perim" class="metric-val">۰</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: آفات ==================== -->
+  <section id="tab-pest" class="tab-panel hidden">
+    <div class="subtabs" id="pest-subtabs">
+      <button type="button" class="subtab active" data-psub="ai">🔍 تشخیص هوشمند با عکس</button>
+      <button type="button" class="subtab" data-psub="bank">📚 بانک آفلاین آفات درق</button>
+    </div>
+
+    <div id="psub-ai">
+      <div class="card">
+        <div class="card-title">🔬 کلینیک گیاه‌پزشکی (سبک باغبون)</div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">۱. نوع گیاه یا درخت</label><select id="pest-crop" class="form-control"></select></div>
+          <div class="form-group"><label class="form-label">مرحله رشد</label>
+            <select id="pest-stage" class="form-control">
+              <option value="بذر / نشا">بذر / نشا</option>
+              <option value="رشد رویشی" selected>رشد رویشی</option>
+              <option value="گلدهی">گلدهی</option>
+              <option value="تشکیل میوه">تشکیل میوه</option>
+              <option value="رسیدگی">رسیدگی</option>
+              <option value="خواب زمستانی">خواب زمستانی</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group"><input type="text" id="pest-variety" class="form-control" placeholder="رقم دلخواه (اختیاری، مثلاً: اکبری، پیشگام...)"></div>
+
+        <div class="form-group">
+          <label class="form-label">۲. اندام آسیب‌دیده</label>
+          <div class="chips-row" id="pest-organ-chips">
+            <button type="button" class="chip active" data-organ="برگ">🍃 برگ</button>
+            <button type="button" class="chip" data-organ="ساقه/تنه">🪵 ساقه/تنه</button>
+            <button type="button" class="chip" data-organ="میوه">🍎 میوه</button>
+            <button type="button" class="chip" data-organ="گل">🌸 گل</button>
+            <button type="button" class="chip" data-organ="ریشه/طوقه">🌱 ریشه/طوقه</button>
+            <button type="button" class="chip" data-organ="کل بوته">🌿 کل بوته</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">۳. علائم مشاهده‌شده (انتخاب چندگانه)</label>
+          <div class="chips-row" id="pest-sym-chips"></div>
+        </div>
+
+        <div class="form-group">
+          <div id="pest-photo-box" class="photo-req-box">
+            <div class="flex-between" style="margin-bottom:6px;">
+              <label class="form-label" style="margin-bottom:0; color:var(--primary);">۴. عکس واضح از گیاه/درخت <span class="badge badge-red">الزامی</span></label>
+              <span id="pest-photo-cnt" class="badge badge-blue">۰ از ۳ عکس</span>
+            </div>
+            <div class="grid-2">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">📷 دوربین<input type="file" id="in-pest-cam" accept="image/*" capture="environment" class="hidden"></label>
+              <label class="btn btn-blue btn-sm" style="cursor:pointer;">🖼️ گالری<input type="file" id="in-pest-gal" accept="image/*" multiple class="hidden"></label>
+            </div>
+            <div id="pest-thumbs" class="thumb-row"></div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" id="btn-pest-diagnose">🔍 تشخیص هوشمند آفت/بیماری</button>
+      </div>
+
+      <div id="pest-report-card" class="card hidden">
+        <div class="card-title">📋 گزارش کلینیک گیاه‌پزشکی</div>
+        <div id="pest-report-body"></div>
+        <div id="pest-valid-actions" class="hidden" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-pest-to-log">📓 ثبت در دفترچه عملیات مزرعه</button>
+          <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border-lt);">
+            <div style="font-weight:800; font-size:13px; margin-bottom:6px;">💬 گفتگوی تأییدی سر زمین</div>
+            <div id="pest-followup-chat" class="chat-box" style="max-height:170px;"></div>
+            <div class="flex-row" style="margin-top:6px;">
+              <input type="text" id="in-pest-followup" class="form-control" style="flex:1;" placeholder="سؤال تکمیلی درباره این پرونده...">
+              <button type="button" class="btn btn-blue btn-sm" id="btn-pest-followup">ارسال</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="psub-bank" class="card hidden">
+      <div class="card-title">📚 بانک آفلاین آفات رایج درق (۱۲ مورد)</div>
+      <input type="text" id="pest-bank-search" class="form-control" placeholder="جستجوی نام آفت یا محصول..." style="margin-bottom:8px;">
+      <div id="pest-bank-list"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: کود ==================== -->
+  <section id="tab-fert" class="tab-panel hidden">
+    <div class="subtabs cols-3" id="fert-subtabs">
+      <button type="button" class="subtab active" data-fsub="calc">🧮 محاسبه‌گر آنلاین</button>
+      <button type="button" class="subtab" data-fsub="enc">📚 دانشنامه ۵۰ کود</button>
+      <button type="button" class="subtab" data-fsub="mix">⚗️ اختلاط کودها</button>
+    </div>
+
+    <div id="fsub-calc" class="card">
+      <div class="card-title">🧮 محاسبه‌گر آنلاین برنامه کوددهی</div>
+      <div class="form-group"><label class="form-label">انتخاب از مزارع من</label><select id="fc-farm-sel" class="form-control"></select></div>
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">محصول</label><select id="fc-crop" class="form-control"></select></div>
+        <div class="form-group"><label class="form-label">مساحت (هکتار)</label><input type="number" step="0.1" id="fc-area" class="form-control" value="1"></div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">بافت خاک</label><input type="text" id="fc-soil" class="form-control" value="لوم رسی آهکی (درق)"></div>
+        <div class="form-group"><label class="form-label">روش آبیاری</label>
+          <select id="fc-irrig" class="form-control">
+            <option value="غرقابی">غرقابی</option><option value="قطره‌ای">قطره‌ای</option><option value="بارانی">بارانی</option><option value="دیم">دیم</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="form-group"><label class="form-label">مرحله رشد</label>
+          <select id="fc-stage" class="form-control">
+            <option value="قبل کاشت">قبل کاشت</option><option value="رشد رویشی">رشد رویشی</option><option value="گلدهی و میوه">گلدهی/میوه</option><option value="پرشدن میوه">پرشدن میوه</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">هدف</label>
+          <select id="fc-goal" class="form-control">
+            <option value="رشد رویشی">رشد رویشی</option><option value="افزایش باردهی">افزایش باردهی</option><option value="کیفیت میوه">کیفیت میوه</option><option value="رفع زردی">رفع زردی</option><option value="مقاومت شوری">مقاومت شوری</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">سبک</label>
+          <select id="fc-style" class="form-control">
+            <option value="اقتصادی">اقتصادی</option><option value="حرفه‌ای" selected>حرفه‌ای</option><option value="ارگانیک">ارگانیک</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="btn-fc-run">✨ تولید برنامه کوددهی آنلاین</button>
+      <div id="fc-result" class="hidden" style="margin-top:10px; white-space:pre-wrap; font-size:13px; background:var(--soft); padding:10px; border-radius:10px;"></div>
+    </div>
+
+    <div id="fsub-enc" class="card hidden">
+      <div class="card-title">📚 دانشنامه ۵۰ کود تخصصی ایران</div>
+      <input type="text" id="fert-search" class="form-control" placeholder="جستجوی نام کود، فرمول یا کاربرد..." style="margin-bottom:8px;">
+      <div class="chips-row" id="fert-cat-chips">
+        <button type="button" class="chip active" data-fcat="all">همه (۵۰)</button>
+        <button type="button" class="chip" data-fcat="ماکرو">ماکرو</button>
+        <button type="button" class="chip" data-fcat="NPK">NPK</button>
+        <button type="button" class="chip" data-fcat="ثانویه">ثانویه و اصلاح</button>
+        <button type="button" class="chip" data-fcat="ریزمغذی">ریزمغذی</button>
+        <button type="button" class="chip" data-fcat="آلی">آلی و محرک</button>
+        <button type="button" class="chip" data-fcat="بیولوژیک">بیولوژیک</button>
+      </div>
+      <div id="fert-enc-list"></div>
+    </div>
+
+    <div id="fsub-mix" class="card hidden">
+      <div class="card-title">⚗️ بررسی اختلاط کودها</div>
+      <div class="grid-2">
+        <div class="form-group"><label class="form-label">کود اول</label><select id="mix-a" class="form-control"></select></div>
+        <div class="form-group"><label class="form-label">کود دوم</label><select id="mix-b" class="form-control"></select></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="btn-mix-check">بررسی سازگاری اختلاط</button>
+      <div id="mix-result" class="hidden" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: مشاور ==================== -->
+  <section id="tab-ai" class="tab-panel hidden">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:6px;">
+        <div class="card-title" style="margin-bottom:0;">🤖 مشاور هوشمند کشاورزی</div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-ai-clear">🗑️ پاک کردن</button>
+      </div>
+      <label style="font-size:12px; display:flex; align-items:center; gap:5px; margin-bottom:8px; cursor:pointer;">
+        <input type="checkbox" id="ai-use-farm" checked> ارسال خودکار مشخصات مزرعه فعال و خاک
+      </label>
+      <div class="chips-row" id="ai-quick-chips">
+        <button type="button" class="chip" data-q="برنامه آبیاری گندم در اقلیم درق چگونه باشد؟">💧 آبیاری گندم</button>
+        <button type="button" class="chip" data-q="برای رفع زردی درختان در خاک آهکی درق چه کنم؟">🍃 زردی آهکی</button>
+        <button type="button" class="chip" data-q="بهترین زمان سم‌پاشی پسته چیست؟">🌳 سم‌پاشی پسته</button>
+        <button type="button" class="chip" data-q="روش اصلاح شوری خاک در مزارع درق چیست؟">🧂 اصلاح شوری</button>
+      </div>
+      <div id="ai-chat-box" class="chat-box">
+        <div class="msg msg-bot">سلام کشاورز عزیز! 🌱 هر سؤالی درباره مزرعه، آبیاری، خاک، هرس یا مدیریت کشت در درق دارید بپرسید.</div>
+      </div>
+      <div id="ai-img-preview" class="hidden" style="margin-top:6px;"></div>
+      <div class="flex-row" style="margin-top:8px;">
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;" title="پیوست عکس">📎<input type="file" id="in-ai-img" accept="image/*" class="hidden"></label>
+        <input type="text" id="in-ai-msg" class="form-control" style="flex:1;" placeholder="سؤال خود را بنویسید...">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-ai-send">ارسال</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 6: هواشناسی (فقط متابلو) ==================== -->
+  <section id="tab-weather" class="tab-panel hidden">
+    <div class="card">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div class="card-title" style="margin-bottom:0;">🌦️ هواشناسی متابلو (Meteoblue)</div>
+        <div class="flex-row">
+          <select id="mb-loc-sel" class="form-control" style="width:auto; min-height:36px; padding:4px 8px; font-size:12px;"></select>
+          <select id="mb-zoom-sel" class="form-control" style="width:auto; min-height:36px; padding:4px 8px; font-size:12px;">
+            <option value="10">z10</option><option value="9">z9</option><option value="8" selected>درق (z8)</option><option value="7">استان (z7)</option><option value="5">ایران (z5)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="chips-row" id="mb-mode-chips">
+        <button type="button" class="chip active" data-mb="precip">🌧️ بارندگی و ابر</button>
+        <button type="button" class="chip" data-mb="daily">📅 پیش‌بینی ۷ روزه</button>
+        <button type="button" class="chip" data-mb="three">🕒 پیش‌بینی ۳ ساعته</button>
+        <button type="button" class="chip" data-mb="wind">💨 باد و تندباد</button>
+        <button type="button" class="chip" data-mb="temp">🌡️ نقشه دما</button>
+      </div>
+
+      <div id="mb-view-caption" class="alert alert-blue" style="font-size:12px;">نمای فعال: <b>🌧️ بارندگی و ابر متابلو</b></div>
+
+      <div id="mb-frame-wrap" class="mb-frame-wrap">
+        <button type="button" id="btn-mb-fs-exit" class="btn btn-red btn-sm mb-fs-exit hidden">✖ خروج از تمام‌صفحه</button>
+        <div id="mb-loader" class="mb-loader"><div class="spinner"></div><span style="font-size:12px; font-weight:700;">در حال بارگذاری متابلو...</span></div>
+        <iframe id="mb-iframe" class="mb-frame" allow="fullscreen *" title="هواشناسی متابلو"></iframe>
+      </div>
+
+      <div class="grid-2" id="mb-bottom-btns" style="margin-top:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-mb-extra="agro">🚜 کشاورزی و سم‌پاشی</button>
+        <button type="button" class="btn btn-blue btn-sm" data-mb-extra="meteo5">📊 متئوگرام ۵ روزه</button>
+        <button type="button" class="btn btn-outline btn-sm" data-mb-extra="days14">📆 پیش‌بینی ۱۴ روزه</button>
+        <button type="button" class="btn btn-outline btn-sm" data-mb-extra="fullscreen">⛶ نقشه تمام‌صفحه</button>
+      </div>
+
+      <div class="flex-between" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--border-lt);">
+        <span style="font-size:11.5px; color:var(--muted);">مشاهده در سایت رسمی:</span>
+        <a id="mb-ext-open" href="https://www.meteoblue.com/en/weather/maps/36.97N56.22E" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🌐 باز کردن در سایت رسمی متابلو ↗</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== BOTTOM NAV (6 TABS) ==================== -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="home"><span class="ico">🏠</span><span>خانه</span></button>
+  <button type="button" class="nav-btn" data-tab="measure"><span class="ico">📐</span><span>متراژ</span></button>
+  <button type="button" class="nav-btn" data-tab="pest"><span class="ico">🔬</span><span>آفات</span></button>
+  <button type="button" class="nav-btn" data-tab="fert"><span class="ico">🧪</span><span>کود</span></button>
+  <button type="button" class="nav-btn" data-tab="ai"><span class="ico">🤖</span><span>مشاور</span></button>
+  <button type="button" class="nav-btn" data-tab="weather"><span class="ico">🌦️</span><span>هواشناسی</span></button>
+</nav>
+
+<!-- ==================== MODALS ==================== -->
+<div id="farm-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="flex-between" style="margin-bottom:10px;">
+      <div id="fm-title" class="card-title" style="margin-bottom:0;">➕ ثبت مزرعه جدید</div>
+      <button type="button" class="btn btn-outline btn-sm" id="btn-fm-close">✖</button>
+    </div>
+    <div class="form-group"><label class="form-label">نام مزرعه یا مشاع</label><input type="text" id="fm-name" class="form-control" placeholder="مثلاً: مشاع شرقی درق"></div>
+    <div class="grid-2">
+      <div class="form-group"><label class="form-label">محصول یا درخت</label><select id="fm-crop" class="form-control"></select></div>
+      <div class="form-group"><label class="form-label">نوع خاک</label><input type="text" id="fm-soil" class="form-control" placeholder="لوم رسی آهکی"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">مساحت (مترمربع) — <span id="fm-ha-live" style="color:var(--primary);">۱.۰۰ هکتار</span></label>
+      <input type="number" id="fm-area" class="form-control" value="10000" min="1">
+    </div>
+    <div class="form-group"><label class="form-label">توضیحات</label><input type="text" id="fm-note" class="form-control" placeholder="رقم، سن درخت یا یادداشت..."></div>
+    <button type="button" class="btn btn-primary btn-block" id="btn-fm-save">💾 ذخیره مزرعه</button>
+  </div>
+</div>
+
+<div id="lightbox-modal" class="modal-bg hidden">
+  <div class="modal-box" style="text-align:center;">
+    <img id="lightbox-img" src="" alt="پیش‌نمایش" style="max-width:100%; max-height:72vh; border-radius:10px;">
+    <button type="button" class="btn btn-outline btn-block" id="btn-lb-close" style="margin-top:8px;">✖ بستن</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const DARAQ_LAT = 36.9681, DARAQ_LON = 56.2153;
+  const STORAGE_KEY = 'daraq_farm_v12_clean';
+  const API_KEY = "";
+
+  const toFa = v => String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  function toast(msg) {
+    const t = $('toast'); if (!t) return;
+    t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(() => t.classList.add('hidden'), 2800);
+  }
+
+  /* ==================== DATA ==================== */
+  const CROPS_46 = [
+    'گندم','جو','پسته','زعفران','انگور','انار','سیب','گردو','بادام','گوجه‌فرنگی','خیار','هندوانه','خربزه','یونجه','ذرت','چغندرقند',
+    'پیاز','سیب‌زمینی','پنبه','کلزا','گلابی','هلو','زردآلو','آلبالو','گیلاس','آلو','به','انجیر','توت','زیتون','سنجد','زرشک','عناب',
+    'گل محمدی','نخود','عدس','لوبیا','ماش','آفتابگردان','کنجد','زیره سبز','سیر','هویج','کدو','بادمجان','فلفل'
+  ];
+
+  const SYMPTOMS = ['لکه','زردی','پیچیدگی','کنه/تار','شته/عسلک','سوراخ‌خوردگی','سفیدک','زنگ','پژمردگی','پوسیدگی','صمغ/شانکر','سوختگی حاشیه','ریزش'];
+
+  const PEST_BANK = [
+    ['پسیل پسته','پسته','عسلک فراوان روی برگ و شیره خشک','صابون حشره‌کش، استامی‌پراید یا اسپیروتترامات'],
+    ['سن گندم','گندم و جو','مکیدن شیره سنبله و پوکی دانه','دلتامترین یا فنیتروتیون در مرحله پوره'],
+    ['سفیدک پودری','انگور، خیار، گندم، هلو','پوشش پودری سفید روی برگ و خوشه','گوگرد وتابل (زیر ۳۲ درجه) یا پنکونازول'],
+    ['کنه تارتن','پنبه، خیار، بادمجان، باغات','زردی نقطه‌ای و تار نازک زیر برگ','آبامکتین یا فن‌پیروکسیمیت با آب با pH ۶.۵'],
+    ['شته','گندم، پنبه، صیفی، درختان','پیچیدگی برگ، عسلک و تجمع حشرات ریز','ایمیداکلوپراید یا تیامتوکسام + حفظ کفشدوزک'],
+    ['کرم گلوگاه انار','انار','سوراخ و پوسیدگی تاج میوه','پرچم‌زدایی، جمع‌آوری میوه آلوده، زنبور تریکوگراما'],
+    ['زنگ زرد گندم','گندم','جوش‌های زرد نارنجی ردیفی روی برگ','پروپیکونازول (تیلت) یا تبوکونازول'],
+    ['مگس مدیترانه‌ای','هلو، سیب، انار، انجیر','لکه و لارو سفید داخل میوه و ریزش','تله پروتئین هیدرولیزات و طعمه‌پاشی اسپینوساد'],
+    ['تریپس پیاز','پیاز، پنبه، خیار','لکه‌های نقره‌ای و پیچیدگی برگ جوان','اسپینوساد یا آبامکتین در ساعات خنک صبح'],
+    ['پوسیدگی طوقه','پسته، بادام، هلو، گردو','خروج صمغ قهوه‌ای و پوسیدگی پوست طوقه','عدم تماس آب با طوقه، تراشیدن و بردوفیکس'],
+    ['سوسک چوب‌خوار','پسته، بادام، سیب، زردآلو','سوراخ ریز روی تنه با خروج خاک‌اره و صمغ','تقویت آبیاری و تغذیه، هرس شاخه خشک، تله نوری'],
+    ['مینوز گوجه','گوجه‌فرنگی، سیب‌زمینی','دالان‌های سفید روی برگ و سوراخ میوه','تله فرمونی + کلرانترانیلیپرول یا اسپینوساد']
+  ];
+
+  // Exact 50 Iranian Fertilizers: [name, category, formula, use, daraqCompat, warning]
+  const FERT_DB = [
+    ['اوره','ماکرو','CO(NH2)2 (46% N)','رشد رویشی سریع و سرک','با احتیاط (تبخیر در آهک)','بلافاصله آبیاری یا با خاک مخلوط شود'],
+    ['سولفات آمونیوم','ماکرو','(NH4)2SO4 (21% N+24% S)','تأمین ازت و کاهش pH خاک','عالی برای خاک آهکی','با کودهای کلسیمی مخلوط نشود'],
+    ['نیترات آمونیوم','ماکرو','NH4NO3 (34% N)','تغذیه سریع ازته سرک','عالی برای خاک آهکی','در جای خشک نگهداری شود'],
+    ['سوپرفسفات تریپل','ماکرو','0-46-0','توسعه ریشه و چالکود پاییزه','همراه گوگرد و هیومیک','در خاک آهکی تثبیت می‌شود؛ نواری مصرف شود'],
+    ['سوپرفسفات ساده','ماکرو','0-18-0 + S + Ca','کود پایه زراعی و باغی','مناسب با ماده آلی','در آبیاری قطره‌ای نامحلول است'],
+    ['مونوآمونیوم فسفات (MAP)','ماکرو','12-61-0','ریشه‌زایی و گلدهی در کودآبیاری','عالی برای خاک آهکی','با کلسیم و منیزیم مخلوط نشود'],
+    ['دی‌آمونیوم فسفات (DAP)','ماکرو','18-46-0','کود پایه قبل کاشت','با احتیاط (واکنش قلیایی)','در خاک خیلی آهکی کمتر از MAP توصیه می‌شود'],
+    ['سولفات پتاسیم (SOP)','ماکرو','0-0-50 + 18% S','کیفیت، رنگ و مقاومت خشکی','عالی برای خاک آهکی','با نیترات کلسیم مخلوط نشود'],
+    ['کلرور پتاسیم','ماکرو','KCl (0-0-60)','پتاس ارزان پاییزه','نامناسب برای خاک شور','در پسته، انگور و خاک شور درق ممنوع'],
+    ['نیترات پتاسیم','ماکرو','13-0-46','درشت‌کردن میوه در آبیاری و برگی','عالی برای خاک آهکی','در اواخر فصل به‌علت ازت زیاد محدود شود'],
+    ['NPK 20-20-20','NPK','20-20-20+TE','تغذیه متوازن در طول فصل','عالی برای خاک آهکی','با کلسیم مخلوط نشود'],
+    ['NPK 12-12-36','NPK','12-12-36+TE','مرحله رشد و رنگ‌گیری میوه','عالی برای خاک آهکی','در مرحله گلدهی اولویت ندارد'],
+    ['NPK 10-52-10','NPK','10-52-10+TE','استقرار نشا و تحریک گلدهی','عالی برای خاک آهکی','با کلسیم رسوب می‌دهد'],
+    ['NPK 36-12-12','NPK','36-12-12+TE','رشد رویشی قوی اوایل فصل','عالی برای خاک آهکی','در زمان رسیدگی میوه مصرف نشود'],
+    ['NPK 3-11-38','NPK','3-11-38+Mg','افزایش قند و وزن میوه','عالی برای خاک آهکی','با کودهای کلسیمی تداخل دارد'],
+    ['NPK 15-5-30','NPK','15-5-30+TE','تغذیه میوه‌دهی صیفی و باغ','عالی برای خاک آهکی','در آب خیلی شور دُز کم شود'],
+    ['NPK 18-18-18','NPK','18-18-18+TE','کود کامل متعادل آبیاری','عالی برای خاک آهکی','تست شیشه قبل اختلاط'],
+    ['NPK 10-10-40','NPK','10-10-40+TE','پتاس بالا برای پرشدن دانه/میوه','عالی برای خاک آهکی','با کلسیم مخلوط نشود'],
+    ['NPK 20-10-20','NPK','20-10-20+TE','رشد متعادل با فسفر کم','عالی برای خاک آهکی','برای خاک‌های پرفسفر مناسب است'],
+    ['NPK 15-15-15','NPK','15-15-15','کود گرانوله پایه زراعی','مناسب','قبل کاشت زیر خاک شود'],
+    ['نیترات کلسیم','ثانویه','Ca(NO3)2 (15.5% N+19% Ca)','استحکام میوه و رفع پوسیدگی گلگاه','عالی برای خاک آهکی','هرگز با فسفات و سولفات مخلوط نشود'],
+    ['سولفات منیزیم','ثانویه','MgSO4 (16% MgO)','رفع زردی بین رگبرگ برگ پیر','عالی برای خاک آهکی','با کلسیم مخلوط نشود'],
+    ['نیترات منیزیم','ثانویه','Mg(NO3)2','تأمین سریع منیزیم در قطره‌ای','عالی برای خاک آهکی','با فسفات بالا رسوب می‌دهد'],
+    ['گوگرد بنتونیت‌دار','ثانویه','S 70-90%','اصلاح pH خاک آهکی در چالکود','بسیار عالی برای درق','همراه با باکتری تیوباسیلوس مؤثرتر است'],
+    ['گوگرد میکرونیزه','ثانویه','Wettable S 80%','کاهش pH و کنترل سفیدک و کنه','عالی برای خاک آهکی','در دمای بالای ۳۲ درجه و با روغن ممنوع'],
+    ['اسید سولفوریک کشاورزی','ثانویه','H2SO4','خنثی‌سازی بی‌کربنات آب آبیاری','عالی برای آب قلیایی درق','خطر سوختگی؛ فقط اسید به آب اضافه شود'],
+    ['اسید فسفریک','ثانویه','H3PO4 (85%)','بازکردن قطره‌چکان و تأمین فسفر','عالی برای خاک آهکی','با کلسیم و هیومیک مخلوط نشود'],
+    ['اسید نیتریک','ثانویه','HNO3','شستشوی لوله‌های قطره‌ای و کاهش pH','عالی برای خاک آهکی','با مواد آلی و هیومیک مخلوط نشود'],
+    ['گچ کشاورزی','ثانویه','CaSO4.2H2O','اصلاح خاک‌های شور و سدیمی','عالی برای خاک شور درق','نیاز به آبشویی پس از مصرف دارد'],
+    ['کلات آهن EDDHA 6%','ریزمغذی','Fe-EDDHA 6% (4.8% Ortho)','رفع زردی شدید در خاک آهکی','بهترین گزینه برای درق','محلول آن قرمز تیره است؛ خاکی مصرف شود'],
+    ['کلات آهن EDTA','ریزمغذی','Fe-EDTA 13%','محلول‌پاشی برگی آهن','فقط برگی (خاکی در آهک بی‌اثر)','در خاک با pH بالای ۷ ناپایدار است'],
+    ['سولفات روی','ریزمغذی','ZnSO4 (22-35% Zn)','چالکود پاییزه و فروت‌ست','همراه گوگرد و ماده آلی','در دُز بالا باعث گیاه‌سوزی می‌شود'],
+    ['کلات روی EDTA','ریزمغذی','Zn-EDTA 15%','محلول‌پاشی بهاره و رفع ریزبرگی','عالی برای خاک آهکی','در ساعات خنک صبح پاشیده شود'],
+    ['سولفات مس','ریزمغذی','CuSO4','رفع کمبود مس و ساخت بردو','با احتیاط','مصرف زیاد مسمومیت ریشه ایجاد می‌کند'],
+    ['سولفات منگنز','ریزمغذی','MnSO4','رفع زردی شبکه‌ای برگ جوان','همراه گوگرد','در خاک آهکی بهتر است برگی مصرف شود'],
+    ['اسید بوریک / سولوبور','ریزمغذی','B 17-20%','تلقیح گل و تشکیل میوه','عالی (در دُز دقیق)','فاصله کمبود تا مسمومیت بور بسیار کم است'],
+    ['مولیبدن','ریزمغذی','Mo 54%','تثبیت ازت در حبوبات و یونجه','مناسب','دُز بسیار کم (۰.۵ در هزار) رعایت شود'],
+    ['فروت‌ست','ریزمغذی','Zn + B + N','تغذیه جوانه در پاییز و تورم جوانه','عالی برای باغات درق','در زمان باز بودن گل‌ها پاشیده نشود'],
+    ['میکروکامل کلاته','ریزمغذی','Fe+Zn+Mn+B+Cu','تأمین همزمان ریزمغذی‌ها','عالی برای خاک آهکی','با سموم قلیایی مخلوط نشود'],
+    ['هیومیک اسید','آلی','Humic Acid','بهبود جذب کود و ساختار خاک','فوق‌العاده برای درق','با اسید قوی و نیترات کلسیم مخلوط نشود'],
+    ['فولویک اسید','آلی','Fulvic Acid','کلات‌کننده قوی در محلول‌پاشی و آبیاری','عالی برای خاک آهکی','در هر pH محلول می‌ماند'],
+    ['جلبک دریایی','آلی','Ascophyllum Extract','ضد تنش سرما/گرما و تحریک ریشه','عالی برای اقلیم درق','در ساعات خنک محلول‌پاشی شود'],
+    ['آمینواسید','آلی','L-Amino Acids','بازسازی سریع گیاه پس از تنش','عالی برای اقلیم درق','با گوگرد و ترکیبات مسی مخلوط نشود'],
+    ['کود مرغی پلیت‌شده','آلی','Pelleted Manure','تقویت ماده آلی در چالکود','عالی برای خاک آهکی','از نوع فرآوری‌شده و بدون بذر علف هرز باشد'],
+    ['ورمی‌کمپوست','آلی','Vermicompost','اصلاح بستر کشت و افزایش رطوبت','عالی برای خاک آهکی','در سایه و رطوبت مناسب نگهداری شود'],
+    ['کود دامی پوسیده','آلی','Rotted Manure','بهبود بافت و حاصلخیزی خاک','عالی برای درق','کود تازه باعث شوری و علف هرز می‌شود'],
+    ['سیلیکات پتاسیم','آلی','K2SiO3','استحکام دیواره سلولی و مقاومت گرما','مناسب (برگی)','قلیایی است؛ با اسیدها مخلوط نشود'],
+    ['باکتری تیوباسیلوس','بیولوژیک','Thiobacillus','اکسید کردن گوگرد و کاهش pH','عالی همراه گوگرد درق','با قارچ‌کش و اسید قوی مخلوط نشود'],
+    ['باکتری حل‌کننده فسفات','بیولوژیک','PSB (بارور ۲)','آزادسازی فسفر تثبیت‌شده خاک','عالی برای خاک آهکی','دور از آفتاب مستقیم و سموم مصرف شود'],
+    ['قارچ میکوریزا','بیولوژیک','Mycorrhiza','گسترش ریشه و جذب آب و فسفر','عالی برای باغات درق','همزمان با قارچ‌کش خاکی مصرف نشود']
+  ];
+
+  /* ==================== JALALI CALENDAR ==================== */
+  function g2j(gy, gm, gd) {
+    const gdm = [0,31,59,90,120,151,181,212,243,273,304,334];
+    const gy2 = gm > 2 ? gy + 1 : gy;
+    let days = 355666 + 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + gdm[gm - 1];
+    let jy = -1595 + 33 * Math.floor(days / 12053);
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+    const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+    const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+    return [jy, jm, jd];
+  }
+  const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  const J_DAYS = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+  function formatJalali(d) {
+    const dt = d || new Date();
+    const [jy, jm, jd] = g2j(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    return `${J_DAYS[dt.getDay()]} ${toFa(jd)} ${J_MONTHS[jm - 1]} ${toFa(jy)}`;
+  }
+  function addDaysJalali(days) {
+    const dt = new Date(); dt.setDate(dt.getDate() + (Number(days) || 0));
+    return formatJalali(dt);
+  }
+
+  /* ==================== GEO MATH ==================== */
+  function haversine(a, b) {
+    const R = 6371000, rad = x => x * Math.PI / 180;
+    const dLat = rad(b[0] - a[0]), dLon = rad(b[1] - a[1]);
+    const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function polygonAreaSqm(pts) {
+    if (!pts || pts.length < 3) return 0;
+    const R = 6378137, rad = x => x * Math.PI / 180;
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+      area += rad(p2[1] - p1[1]) * (2 + Math.sin(rad(p1[0])) + Math.sin(rad(p2[0])));
+    }
+    return Math.abs(area * R * R / 2);
+  }
+  function polygonPerimeter(pts) {
+    if (!pts || pts.length < 2) return 0;
+    let p = 0;
+    for (let i = 0; i < pts.length - 1; i++) p += haversine(pts[i], pts[i + 1]);
+    if (pts.length >= 3) p += haversine(pts[pts.length - 1], pts[0]);
+    return p;
+  }
+  function centroid(pts) {
+    if (!pts || !pts.length) return [DARAQ_LAT, DARAQ_LON];
+    let la = 0, lo = 0; pts.forEach(p => { la += p[0]; lo += p[1]; });
+    return [la / pts.length, lo / pts.length];
+  }
+  function heronArea(a, b, c) {
+    if (a <= 0 || b <= 0 || c <= 0 || a + b <= c || a + c <= b || b + c <= a) return -1;
+    const s = (a + b + c) / 2;
+    return Math.sqrt(Math.max(0, s * (s - a) * (s - b) * (s - c)));
+  }
+
+  /* ==================== GEMINI API ==================== */
+  async function callGemini(parts, systemText, wantJson) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${API_KEY}`;
+    const payload = { contents: [{ role: 'user', parts }] };
+    if (systemText) payload.systemInstruction = { parts: [{ text: systemText }] };
+    if (wantJson) payload.generationConfig = { responseMimeType: 'application/json' };
+    let delay = 1000;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) return txt;
+        throw new Error('Empty response');
+      } catch (err) {
+        if (attempt === 2) throw err;
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+  }
+
+  function compressImage(file, maxDim, cb) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const k = maxDim / Math.max(w, h);
+          w = Math.round(w * k); h = Math.round(h * k);
+        }
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = c.toDataURL('image/jpeg', 0.82);
+        cb(dataUrl, dataUrl.split(',')[1]);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ==================== STATE ==================== */
+  const state = {
+    tab: 'home', homeView: 'farms',
+    farms: [], activeFarmId: null, jeribSize: 1000,
+    m1: { drawing: false, soilTap: false, pts: [] },
+    soil: { tex: '' },
+    meas: { mode: 'cross', pts: [], fullscreen: false, shape: 'rect', lastManualSqm: 0 },
+    pest: { organ: 'برگ', syms: new Set(), photos: [], lastReport: '', lastPhi: 14 },
+    ai: { imgBase64: null },
+    mb: { lat: DARAQ_LAT, lon: DARAQ_LON, mode: 'precip', zoom: 8, loaded: false, fullscreen: false },
+    editFarmId: null, pendingCoords: null
+  };
+  let map1 = null, map2 = null;
+
+  function loadStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        state.farms = Array.isArray(d.farms) ? d.farms : [];
+        state.activeFarmId = d.activeFarmId || (state.farms[0]?.id || null);
+      }
+    } catch (e) {}
+  }
+  function saveStorage() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ farms: state.farms, activeFarmId: state.activeFarmId })); } catch (e) {}
+    renderFarmsList();
+    syncFarmSelectors();
+    updateHeader();
+    if (map1) map1.render();
+  }
+  function getActiveFarm() { return state.farms.find(f => f.id === state.activeFarmId) || null; }
+
+  /* ==================== HEADER & WEATHER BADGE ==================== */
+  function updateHeader() {
+    const f = getActiveFarm();
+    $('hdr-sub').textContent = `${f ? f.name : 'درق، خراسان شمالی'} • ${formatJalali(new Date())}`;
+  }
+  function wmoFa(code) {
+    if (code === 0) return { ico: '☀️', txt: 'آفتابی' };
+    if (code <= 2) return { ico: '⛅', txt: 'نیمه‌ابری' };
+    if (code === 3) return { ico: '☁️', txt: 'ابری' };
+    if (code === 45 || code === 48) return { ico: '🌫️', txt: 'مه‌آلود' };
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { ico: '🌧️', txt: 'بارانی' };
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { ico: '❄️', txt: 'برفی' };
+    if (code >= 95) return { ico: '⛈️', txt: 'رعدوبرق' };
+    return { ico: '⛅', txt: 'معتدل' };
+  }
+  async function fetchHeaderWeather() {
+    try {
+      const f = getActiveFarm();
+      const [la, lo] = f?.coords?.length ? centroid(f.coords) : [DARAQ_LAT, DARAQ_LON];
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(4)}&longitude=${lo.toFixed(4)}&current=temperature_2m,weather_code&timezone=Asia%2FTehran`);
+      if (!res.ok) throw new Error();
+      const d = await res.json();
+      const cur = d?.current;
+      if (!cur) throw new Error();
+      const info = wmoFa(cur.weather_code);
+      $('hdr-w-ico').textContent = info.ico;
+      $('hdr-w-temp').textContent = `${toFa(Math.round(cur.temperature_2m))}°`;
+      $('hdr-w-desc').textContent = info.txt;
+    } catch (e) {
+      $('hdr-w-ico').textContent = '🌦️';
+      $('hdr-w-temp').textContent = 'هواشناسی';
+      $('hdr-w-desc').textContent = 'درق';
+    }
+  }
+
+  /* ==================== SIMPLE TILE MAP ==================== */
+  class SimpleTileMap {
+    constructor(boxEl, opts) {
+      this.box = boxEl;
+      this.stage = boxEl.querySelector('.map-stage');
+      this.tileLayer = boxEl.querySelector('.tile-layer');
+      this.svg = boxEl.querySelector('.map-svg');
+      this.coordsEl = boxEl.querySelector('.map-coords');
+      this.lat = opts.lat || DARAQ_LAT;
+      this.lon = opts.lon || DARAQ_LON;
+      this.zoom = opts.zoom || 14;
+      this.base = 'google';
+      this.onTap = opts.onTap || null;
+      this.onOverlay = opts.onOverlay || null;
+      this.bindEvents();
+      this.render();
+    }
+    latLonToWorld(lat, lon, z) {
+      const s = 256 * Math.pow(2, z);
+      const x = (lon + 180) / 360 * s;
+      const sin = Math.sin(lat * Math.PI / 180);
+      const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * s;
+      return [x, y];
+    }
+    worldToLatLon(x, y, z) {
+      const s = 256 * Math.pow(2, z);
+      const lon = x / s * 360 - 180;
+      const n = Math.PI - 2 * Math.PI * y / s;
+      const lat = 180 / Math.PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+      return [lat, lon];
+    }
+    latLonToPx(lat, lon) {
+      const w = this.box.clientWidth || 320, h = this.box.clientHeight || 310;
+      const [cx, cy] = this.latLonToWorld(this.lat, this.lon, this.zoom);
+      const [px, py] = this.latLonToWorld(lat, lon, this.zoom);
+      return [w / 2 + (px - cx), h / 2 + (py - cy)];
+    }
+    pxToLatLon(px, py) {
+      const w = this.box.clientWidth || 320, h = this.box.clientHeight || 310;
+      const [cx, cy] = this.latLonToWorld(this.lat, this.lon, this.zoom);
+      return this.worldToLatLon(cx + (px - w / 2), cy + (py - h / 2), this.zoom);
+    }
+    tileUrl(x, y, z) {
+      if (this.base === 'google') return `https://mt1.google.com/vt/lyrs=y&x=${x}&y=${y}&z=${z}`;
+      if (this.base === 'esri') return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+      return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+    }
+    setView(lat, lon, z) {
+      this.lat = Math.max(-85, Math.min(85, lat));
+      this.lon = lon;
+      if (typeof z === 'number') this.zoom = Math.max(5, Math.min(19, Math.round(z)));
+      this.render();
+    }
+    bindEvents() {
+      let down = null, moved = false, pinchDist = null;
+      const start = (x, y) => { down = { x, y, lat: this.lat, lon: this.lon }; moved = false; };
+      const move = (x, y) => {
+        if (!down) return;
+        const dx = x - down.x, dy = y - down.y;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        this.stage.style.transform = `translate3d(${dx}px,${dy}px,0)`;
+      };
+      const end = (x, y) => {
+        if (!down) return;
+        const dx = x - down.x, dy = y - down.y;
+        this.stage.style.transform = '';
+        if (moved) {
+          const [cx, cy] = this.latLonToWorld(down.lat, down.lon, this.zoom);
+          const [nl, no] = this.worldToLatLon(cx - dx, cy - dy, this.zoom);
+          this.setView(nl, no, this.zoom);
+        } else if (this.onTap) {
+          const r = this.box.getBoundingClientRect();
+          const ll = this.pxToLatLon(x - r.left, y - r.top);
+          this.onTap(ll[0], ll[1]);
+        }
+        down = null;
+      };
+      this.box.addEventListener('wheel', e => { e.preventDefault(); this.setView(this.lat, this.lon, this.zoom + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+      this.box.addEventListener('mousedown', e => { if (!e.target.closest('.map-ctrl')) start(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', e => { if (down) move(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', e => { if (down) end(e.clientX, e.clientY); });
+      this.box.addEventListener('touchstart', e => {
+        if (e.target.closest('.map-ctrl')) return;
+        if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY);
+        else if (e.touches.length === 2) {
+          down = null;
+          pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        }
+      }, { passive: true });
+      this.box.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && down) move(e.touches[0].clientX, e.touches[0].clientY);
+        else if (e.touches.length === 2 && pinchDist) {
+          const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+          if (Math.abs(d - pinchDist) > 45) { this.setView(this.lat, this.lon, this.zoom + (d > pinchDist ? 1 : -1)); pinchDist = d; }
+        }
+      }, { passive: true });
+      this.box.addEventListener('touchend', e => {
+        if (down && e.changedTouches.length) end(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        if (e.touches.length < 2) pinchDist = null;
+      });
+    }
+    render() {
+      const w = this.box.clientWidth || 320, h = this.box.clientHeight || 310;
+      const z = this.zoom, maxT = Math.pow(2, z);
+      const [cx, cy] = this.latLonToWorld(this.lat, this.lon, z);
+      const minX = Math.floor((cx - w / 2) / 256), maxX = Math.floor((cx + w / 2) / 256);
+      const minY = Math.floor((cy - h / 2) / 256), maxY = Math.floor((cy + h / 2) / 256);
+      const frag = document.createDocumentFragment();
+      for (let tx = minX; tx <= maxX; tx++) {
+        for (let ty = minY; ty <= maxY; ty++) {
+          if (ty < 0 || ty >= maxT) continue;
+          const wx = ((tx % maxT) + maxT) % maxT;
+          const img = document.createElement('img');
+          img.className = 'tile-img';
+          img.style.left = Math.round(w / 2 + tx * 256 - cx) + 'px';
+          img.style.top = Math.round(h / 2 + ty * 256 - cy) + 'px';
+          img.src = this.tileUrl(wx, ty, z);
+          frag.appendChild(img);
+        }
+      }
+      this.tileLayer.innerHTML = '';
+      this.tileLayer.appendChild(frag);
+      if (this.coordsEl) this.coordsEl.textContent = `${this.lat.toFixed(4)}, ${this.lon.toFixed(4)} | z${z}`;
+      if (this.onOverlay) this.onOverlay(this);
+    }
+  }
+
+  /* ==================== NAVIGATION ==================== */
+  function switchHomeView(view) {
+    state.homeView = view;
+    $('home-view-farms').classList.toggle('hidden', view !== 'farms');
+    $('home-view-map').classList.toggle('hidden', view !== 'map');
+    $('home-switch').querySelectorAll('.home-switch-btn').forEach(b => b.classList.toggle('active', b.dataset.hview === view));
+    if (view === 'map' && map1) setTimeout(() => map1.render(), 40);
+  }
+  function switchTab(name) {
+    state.tab = name;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+    $('bottom-nav').querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    if (name === 'home' && state.homeView === 'map' && map1) setTimeout(() => map1.render(), 40);
+    if (name === 'measure' && map2) setTimeout(() => map2.render(), 40);
+    if (name === 'weather' && !state.mb.loaded) { state.mb.loaded = true; updateMeteoblue(); }
+  }
+
+  /* ==================== FARMS & LOGBOOK ==================== */
+  function renderFarmsList() {
+    $('farms-cnt').textContent = toFa(state.farms.length);
+    const wrap = $('farms-list-wrap');
+    if (!state.farms.length) {
+      wrap.innerHTML = `
+        <div class="alert alert-blue" style="text-align:center;">
+          <strong>هنوز مزرعه‌ای ثبت نکرده‌اید.</strong><br>برای شروع یکی از روش‌های زیر را انتخاب کنید:
+          <div class="grid-3" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-empty-quick">➕ ثبت سریع</button>
+            <button type="button" class="btn btn-blue btn-sm" id="btn-empty-map">🗺️ رسم روی نقشه</button>
+            <button type="button" class="btn btn-amber btn-sm" id="btn-empty-meas">📐 متراژ دستی</button>
+          </div>
+        </div>`;
+      $('logbook-card').classList.add('hidden');
+      $('btn-empty-quick')?.addEventListener('click', () => openFarmModal(null, null));
+      $('btn-empty-map')?.addEventListener('click', () => { switchHomeView('map'); startMap1Draw(); });
+      $('btn-empty-meas')?.addEventListener('click', () => switchTab('measure'));
+      return;
+    }
+    wrap.innerHTML = state.farms.map(f => {
+      const active = f.id === state.activeFarmId;
+      const ha = (f.areaSqm / 10000).toFixed(2);
+      return `
+        <div class="farm-item ${active ? 'active' : ''}">
+          <div class="flex-between">
+            <strong>${esc(f.name)} ${active ? '<span class="badge badge-green">فعال</span>' : ''}</strong>
+            <span class="badge badge-blue">${esc(f.crop)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">
+            مساحت: <b>${toFa(ha)} هکتار</b> (${toFa(Math.round(f.areaSqm))} م²) | خاک: <b>${esc(f.soil || 'ثبت نشده')}</b>
+          </div>
+          <div class="grid-3">
+            <button type="button" class="btn btn-sm ${active ? 'btn-primary' : 'btn-outline'}" data-fact="${f.id}">انتخاب</button>
+            <button type="button" class="btn btn-sm btn-outline" data-fedit="${f.id}">ویرایش</button>
+            <button type="button" class="btn btn-sm btn-red" data-fdel="${f.id}">حذف</button>
+          </div>
+        </div>`;
+    }).join('');
+    renderLogbook();
+  }
+
+  function renderLogbook() {
+    const f = getActiveFarm();
+    if (!f) { $('logbook-card').classList.add('hidden'); return; }
+    $('logbook-card').classList.remove('hidden');
+    $('log-farm-title').textContent = f.name;
+    const logs = f.logs || [];
+    $('logbook-list').innerHTML = logs.length ? logs.map(l => `
+      <div class="log-item">
+        <div class="flex-between"><strong>${esc(l.type)}</strong><span style="font-size:11px; color:var(--muted);">${esc(l.date)}</span></div>
+        ${l.note ? `<div>${esc(l.note)}</div>` : ''}
+        ${l.phiEnd ? `<div style="color:var(--red); font-weight:700; margin-top:2px;">⚠️ پایان دوره کارنس: ${esc(l.phiEnd)}</div>` : ''}
+      </div>`).join('') : '<div class="card-sub">هنوز عملیاتی ثبت نشده است.</div>';
+  }
+
+  function syncFarmSelectors() {
+    const mbSel = $('mb-loc-sel');
+    if (mbSel) mbSel.innerHTML = `<option value="daraq">📍 شهر درق</option>` + state.farms.map(f => `<option value="${f.id}">🌾 ${esc(f.name)}</option>`).join('');
+    const fcSel = $('fc-farm-sel');
+    if (fcSel) fcSel.innerHTML = `<option value="">-- ورود دستی --</option>` + state.farms.map(f => `<option value="${f.id}">🌾 ${esc(f.name)} (${esc(f.crop)})</option>`).join('');
+  }
+
+  function openFarmModal(coords, editFarm, manualSqm) {
+    state.editFarmId = editFarm ? editFarm.id : null;
+    state.pendingCoords = coords || (editFarm ? editFarm.coords : null);
+    $('fm-title').textContent = editFarm ? '✏️ ویرایش مزرعه' : '➕ ثبت مزرعه جدید';
+    $('fm-name').value = editFarm ? editFarm.name : '';
+    if (editFarm) $('fm-crop').value = editFarm.crop;
+    $('fm-soil').value = editFarm ? (editFarm.soil || '') : (state.soil.tex || '');
+    const sqm = manualSqm ? Math.round(manualSqm) : (coords ? Math.round(polygonAreaSqm(coords)) : (editFarm ? Math.round(editFarm.areaSqm) : 10000));
+    $('fm-area').value = sqm;
+    $('fm-ha-live').textContent = `${toFa((sqm / 10000).toFixed(2))} هکتار`;
+    $('fm-note').value = editFarm ? (editFarm.note || '') : '';
+    $('farm-modal').classList.remove('hidden');
+  }
+
+  /* ==================== MAP 1 & SOIL ==================== */
+  function startMap1Draw() {
+    state.m1.drawing = true; state.m1.soilTap = false; state.m1.pts = [];
+    $('m1-draw-bar').classList.remove('hidden');
+    $('map1-banner').textContent = 'گوشه‌های مزرعه را روی نقشه لمس کنید.';
+    $('map1-banner').classList.remove('hidden');
+    updateMap1DrawUI();
+  }
+  function stopMap1Draw() {
+    state.m1.drawing = false; state.m1.pts = [];
+    $('m1-draw-bar').classList.add('hidden');
+    $('map1-banner').classList.add('hidden');
+    if (map1) map1.render();
+  }
+  function updateMap1DrawUI() {
+    const sqm = polygonAreaSqm(state.m1.pts);
+    $('m1-draw-pts').textContent = `${toFa(state.m1.pts.length)} نقطه`;
+    $('m1-draw-area').textContent = `${toFa(Math.round(sqm))} م² (${toFa((sqm / 10000).toFixed(2))} هکتار)`;
+    if (map1) map1.render();
+  }
+  function applySoilData(tex, ph, oc, clay, sand, silt, src) {
+    state.soil.tex = tex;
+    $('soil-src-badge').textContent = src;
+    $('soil-class').textContent = tex;
+    $('soil-ph').textContent = toFa(ph);
+    $('soil-oc').textContent = toFa(oc);
+    $('soil-clay').textContent = clay !== '' ? toFa(clay) + '٪' : '--٪';
+    $('soil-sand').textContent = sand !== '' ? toFa(sand) + '٪' : '--٪';
+    $('soil-silt').textContent = silt !== '' ? toFa(silt) + '٪' : '--٪';
+    $('soil-advice').textContent = `بافت خاک: ${tex} | برای خاک آهکی درق، مصرف گوگرد، هیومیک اسید و کلات آهن EDDHA توصیه می‌شود.`;
+  }
+  async function analyzeSoilAt(lat, lon) {
+    $('soil-advice').textContent = '⏳ در حال دریافت اطلاعات خاک از SoilGrids...';
+    const ctrl = new AbortController();
+    const tm = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const url = `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon.toFixed(4)}&lat=${lat.toFixed(4)}&property=clay&property=sand&property=silt&property=phh2o&property=soc&depth=0-5cm&value=mean`;
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(tm);
+      if (!res.ok) throw new Error();
+      const d = await res.json();
+      const getV = n => d?.properties?.layers?.find(l => l.name === n)?.depths?.[0]?.values?.mean;
+      const clay = Math.round((getV('clay') || 310) / 10);
+      const sand = Math.round((getV('sand') || 340) / 10);
+      const silt = Math.max(0, 100 - clay - sand);
+      const ph = ((getV('phh2o') || 79) / 10).toFixed(1);
+      const oc = ((getV('soc') || 85) / 100).toFixed(2) + '٪';
+      let tex = 'لومی متعادل';
+      if (clay >= 40) tex = 'رسی سنگین';
+      else if (clay >= 27) tex = 'لوم رسی';
+      else if (sand >= 70) tex = 'شنی سبک';
+      else if (sand >= 52) tex = 'لوم شنی';
+      else if (silt >= 50) tex = 'لوم سیلتی';
+      applySoilData(tex, ph, oc, clay, sand, silt, 'SoilGrids (ماهواره)');
+      toast('آنالیز خاک انجام شد ✅');
+    } catch (e) {
+      clearTimeout(tm);
+      applySoilData('لوم رسی آهکی (تخمین دشت درق)', '7.9', '0.85٪', 31, 33, 36, 'تخمین اقلیمی درق');
+      toast('تخمین منطقه‌ای خاک درق نمایش داده شد.');
+    }
+  }
+
+  /* ==================== TAB 2: 100% MANUAL MEASURE ==================== */
+  function updateJeribLabels() {
+    const txt = `جریب: ${toFa(state.jeribSize)} م²`;
+    $('btn-jerib-toggle').textContent = txt;
+    $('btn-jerib-toggle2').textContent = txt;
+  }
+  function updateMeasureUI() {
+    const pts = state.meas.pts;
+    const sqm = polygonAreaSqm(pts);
+    const perim = polygonPerimeter(pts);
+    const last = pts.length >= 2 ? haversine(pts[pts.length - 2], pts[pts.length - 1]) : 0;
+    $('meas-sqm').textContent = toFa(Math.round(sqm));
+    $('meas-ha').textContent = toFa((sqm / 10000).toFixed(3));
+    $('meas-jerib').textContent = toFa((sqm / state.jeribSize).toFixed(2));
+    $('meas-perim').textContent = toFa(Math.round(perim));
+    $('meas-last').textContent = toFa(Math.round(last));
+    $('meas-pts-cnt').textContent = toFa(pts.length);
+
+    $('meas-sides-wrap').innerHTML = pts.length ? pts.map((p, i) => {
+      let sideTxt = '';
+      if (i < pts.length - 1) sideTxt = `ضلع ${toFa(i + 1)}→${toFa(i + 2)}: <b>${toFa(Math.round(haversine(p, pts[i + 1])))} متر</b>`;
+      else if (pts.length >= 3) sideTxt = `ضلع بستن ${toFa(i + 1)}→۱: <b>${toFa(Math.round(haversine(p, pts[0])))} متر</b>`;
+      return `<div class="side-item"><span><b>گوشه ${toFa(i + 1)}</b> ${sideTxt ? '• ' + sideTxt : ''}</span><button type="button" class="btn btn-red btn-sm" style="min-height:28px; padding:2px 8px;" data-mdel="${i}">✖</button></div>`;
+    }).join('') : '<div class="card-sub">هنوز گوشه‌ای ثبت نشده است.</div>';
+    if (map2) map2.render();
+  }
+  function calcManualShape() {
+    const sh = state.meas.shape;
+    const a = parseFloat($('man-a').value) || 0, b = parseFloat($('man-b').value) || 0;
+    const c = parseFloat($('man-c').value) || 0, d = parseFloat($('man-d').value) || 0;
+    const diag = parseFloat($('man-diag').value) || 0;
+    const errEl = $('man-err'); errEl.classList.add('hidden');
+    let sqm = 0, perim = 0;
+    if (sh === 'rect') {
+      if (a <= 0 || b <= 0) { errEl.textContent = 'طول و عرض باید بزرگتر از صفر باشند.'; errEl.classList.remove('hidden'); return; }
+      sqm = a * b; perim = 2 * (a + b);
+    } else if (sh === 'quad4') {
+      if (a <= 0 || b <= 0 || c <= 0 || d <= 0) { errEl.textContent = 'هر ۴ ضلع باید بزرگتر از صفر باشند.'; errEl.classList.remove('hidden'); return; }
+      sqm = ((a + c) / 2) * ((b + d) / 2); perim = a + b + c + d;
+    } else if (sh === 'tri') {
+      sqm = heronArea(a, b, c);
+      if (sqm < 0) { errEl.textContent = 'مجموع هر دو ضلع مثلث باید از ضلع سوم بزرگتر باشد.'; errEl.classList.remove('hidden'); return; }
+      perim = a + b + c;
+    } else if (sh === 'quaddiag') {
+      const t1 = heronArea(a, b, diag), t2 = heronArea(c, d, diag);
+      if (t1 < 0 || t2 < 0) { errEl.textContent = 'اندازه اضلاع و قطر نامعتبر است.'; errEl.classList.remove('hidden'); return; }
+      sqm = t1 + t2; perim = a + b + c + d;
+    }
+    state.meas.lastManualSqm = sqm;
+    $('man-sqm').textContent = toFa(Math.round(sqm));
+    $('man-ha').textContent = toFa((sqm / 10000).toFixed(3));
+    $('man-jerib').textContent = toFa((sqm / state.jeribSize).toFixed(2));
+    $('man-perim').textContent = toFa(Math.round(perim));
+  }
+
+  /* ==================== TAB 3: STRICT PEST CLINIC ==================== */
+  function renderPestThumbs() {
+    $('pest-photo-cnt').textContent = `${toFa(state.pest.photos.length)} از ۳ عکس`;
+    $('pest-photo-box').classList.remove('err');
+    $('pest-thumbs').innerHTML = state.pest.photos.map((p, i) => `
+      <div class="thumb-wrap">
+        <img src="${p.dataUrl}" alt="عکس" data-lb="${i}">
+        <button type="button" class="thumb-del" data-pdel="${i}">×</button>
+      </div>`).join('');
+  }
+  function addPestPhoto(file) {
+    if (!file || state.pest.photos.length >= 3) return;
+    compressImage(file, 1024, (dataUrl, base64) => { state.pest.photos.push({ dataUrl, base64 }); renderPestThumbs(); });
+  }
+  function renderPestBank(q) {
+    const query = (q || '').trim();
+    const list = PEST_BANK.filter(p => !query || p[0].includes(query) || p[1].includes(query) || p[2].includes(query));
+    $('pest-bank-list').innerHTML = list.map(p => `
+      <div class="fert-card">
+        <div class="flex-between"><strong>${p[0]}</strong><span class="badge badge-green">${p[1]}</span></div>
+        <div style="margin-top:4px;"><b>علائم:</b> ${p[2]}</div>
+        <div><b>راهکار:</b> ${p[3]}</div>
+      </div>`).join('') || '<div class="card-sub">موردی یافت نشد.</div>';
+  }
+  async function runPestDiagnosis() {
+    if (!state.pest.photos.length) {
+      $('pest-photo-box').classList.add('err');
+      $('pest-report-card').classList.remove('hidden');
+      $('pest-valid-actions').classList.add('hidden');
+      $('pest-report-body').innerHTML = `<div class="alert alert-red"><strong>⚠️ ارسال حداقل یک عکس واضح از گیاه، برگ، میوه یا درخت الزامی است.</strong><br>بدون عکس، تشخیص انجام نمی‌شود.</div>`;
+      toast('ابتدا عکس گیاه یا درخت را بارگذاری کنید 📸');
+      return;
+    }
+    const crop = $('pest-crop').value, stage = $('pest-stage').value, variety = $('pest-variety').value || 'نامشخص';
+    const syms = Array.from(state.pest.syms).join('، ') || 'ذکر نشده';
+    const farm = getActiveFarm();
+    const soil = farm?.soil || state.soil.tex || 'لوم رسی آهکی درق';
+
+    $('pest-report-card').classList.remove('hidden');
+    $('pest-valid-actions').classList.add('hidden');
+    $('pest-followup-chat').innerHTML = '';
+    $('pest-report-body').innerHTML = '<div class="alert alert-blue">⏳ در حال بررسی تصویر و تشخیص تخصصی...</div>';
+
+    const sys = `تو گیاه‌پزشک ارشد هستی. ابتدا بررسی کن آیا عکس واقعاً مربوط به گیاه، برگ، میوه، ساقه، محصول یا درخت است یا نه؛ اگر عکس غیرگیاهی بود (انسان، اتاق، خودرو، صفحه خالی، متن، اشیاء متفرقه)، تشخیص نده و is_plant_or_tree را false بگذار و دلیل واضح فارسی بنویس. فقط JSON خالص برگردان.`;
+    const prompt = `JSON معتبر با این کلیدها برگردان:
+{"is_plant_or_tree":boolean,"rejection_reason":"string","primary_name":"نام فارسی","scientific_name":"نام علمی","confidence":number,"urgency":"فوری/متوسط/عادی","differentials":["مورد ۱","مورد ۲"],"checklist":["نکته ۱","نکته ۲"],"non_chemical":"درمان غیرشیمیایی","chemical":"سم‌پاشی دقیق با دُز و pH آب","phi_days":number,"recovery_nutrition":"تغذیه بازسازی"}
+اطلاعات کمکی: گیاه=${crop}، رقم=${variety}، مرحله=${stage}، اندام=${state.pest.organ}، علائم=${syms}، خاک=${soil}.`;
+
+    const parts = [{ text: prompt }];
+    state.pest.photos.forEach(p => parts.push({ inlineData: { mimeType: 'image/jpeg', data: p.base64 } }));
+
+    try {
+      const raw = await callGemini(parts, sys, true);
+      const data = JSON.parse(raw.replace(/```json|```/g, '').trim());
+      if (!data.is_plant_or_tree) {
+        state.pest.lastReport = '';
+        $('pest-report-body').innerHTML = `<div class="alert alert-red"><strong>❌ این تصویر مربوط به گیاه یا درخت نیست</strong><br>${esc(data.rejection_reason || 'لطفاً عکس واضح از برگ، میوه، ساقه یا درخت ارسال کنید.')}</div>`;
+        return;
+      }
+      const phi = Number(data.phi_days) || 14;
+      const conf = Math.min(100, Math.max(0, Number(data.confidence) || 82));
+      state.pest.lastPhi = phi;
+      state.pest.lastReport = `${data.primary_name} (${data.scientific_name}) - درمان: ${data.chemical}`;
+      $('pest-valid-actions').classList.remove('hidden');
+      $('pest-report-body').innerHTML = `
+        <div class="alert alert-green">
+          <div class="flex-between"><strong>${esc(data.primary_name)}</strong><span class="badge badge-red">فوریت: ${esc(data.urgency || 'متوسط')}</span></div>
+          <div style="font-size:12px; opacity:0.85;">${esc(data.scientific_name || '')}</div>
+          <div style="font-size:12px; margin-top:4px;">درصد اطمینان: <b>${toFa(conf)}٪</b></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${conf}%"></div></div>
+        </div>
+        <div class="fert-card"><b>🔍 تشخیص افتراقی:</b> ${(data.differentials || []).map(esc).join(' • ')}</div>
+        <div class="fert-card"><b>✅ چک‌لیست تأیید سر زمین:</b><br>• ${(data.checklist || []).map(esc).join('<br>• ')}</div>
+        <div class="fert-card"><b>🌿 روش غیرشیمیایی:</b> ${esc(data.non_chemical)}</div>
+        <div class="fert-card"><b>🧪 سم‌پاشی دقیق:</b> ${esc(data.chemical)}</div>
+        <div class="alert alert-red"><b>⚠️ دوره کارنس:</b> ${toFa(phi)} روز (برداشت ایمن از: <b>${addDaysJalali(phi)}</b>)</div>
+        <div class="fert-card"><b>💪 تغذیه بازسازی:</b> ${esc(data.recovery_nutrition)}</div>`;
+    } catch (e) {
+      $('pest-report-body').innerHTML = `
+        <div class="alert alert-amber">
+          <strong>⚠️ خطا در اتصال به سرور تشخیص هوشمند</strong><br>لطفاً اینترنت خود را بررسی کرده و دوباره تلاش کنید.
+          <button type="button" class="btn btn-primary btn-sm btn-block" id="btn-pest-retry" style="margin-top:8px;">🔄 تلاش مجدد</button>
+        </div>`;
+      $('btn-pest-retry')?.addEventListener('click', runPestDiagnosis);
+    }
+  }
+
+  /* ==================== TAB 4: FERTILIZER ==================== */
+  function renderFertEnc() {
+    const q = ($('fert-search').value || '').trim().toLowerCase();
+    const cat = $('fert-cat-chips').querySelector('.chip.active')?.dataset.fcat || 'all';
+    const list = FERT_DB.filter(f => (cat === 'all' || f[1] === cat) && (!q || f[0].toLowerCase().includes(q) || f[2].toLowerCase().includes(q) || f[3].toLowerCase().includes(q)));
+    $('fert-enc-list').innerHTML = list.map(f => `
+      <div class="fert-card">
+        <div class="flex-between"><strong>${f[0]}</strong><span class="badge badge-blue">${f[2]}</span></div>
+        <div style="margin:4px 0;"><b>دسته:</b> ${f[1]} | <b>کاربرد:</b> ${f[3]}</div>
+        <div style="font-size:12px; color:var(--amber); margin-bottom:4px;">⚠️ ${f[5]}</div>
+        <span class="badge ${f[4].includes('عالی') || f[4].includes('بهترین') ? 'badge-green' : 'badge-amber'}">خاک آهکی درق: ${f[4]}</span>
+      </div>`).join('') || '<div class="card-sub">موردی یافت نشد.</div>';
+  }
+  function getFertMixGroup(name) {
+    if (name.includes('کلسیم') || name.includes('گچ')) return 'ca';
+    if (name.includes('فسف') || name.includes('NPK') || name.includes('MAP') || name.includes('DAP')) return 'p';
+    if (name.includes('سولفات')) return 's';
+    if (name.includes('منیزیم')) return 'mg';
+    if (name.includes('گوگرد')) return 'sulfur';
+    if (name.includes('اسید سولفوریک') || name.includes('اسید نیتریک')) return 'acid';
+    if (name.includes('هیومیک') || name.includes('فولویک')) return 'humic';
+    if (name.includes('آمینو') || name.includes('جلبک')) return 'amino';
+    if (name.includes('باکتری') || name.includes('میکوریزا')) return 'bio';
+    return 'other';
+  }
+  function checkMixing() {
+    const aName = $('mix-a').value, bName = $('mix-b').value;
+    const box = $('mix-result'); box.classList.remove('hidden');
+    if (aName === bName) { box.innerHTML = '<div class="alert alert-blue">دو کود یکسان انتخاب شده‌اند.</div>'; return; }
+    const a = getFertMixGroup(aName), b = getFertMixGroup(bName);
+    const has = (x, y) => (a === x && b === y) || (a === y && b === x);
+    let cls = 'alert-green', title = '✅ مجاز', desc = 'اختلاط این دو کود در آب تمیز با رقیق‌سازی مناسب مجاز است.';
+    if (has('ca', 'p') || has('ca', 's') || has('ca', 'humic') || has('ca', 'sulfur')) {
+      cls = 'alert-red'; title = '⛔ ممنوع — رسوب شدید'; desc = 'کلسیم با فسفات، سولفات، گوگرد و هیومیک اسید رسوب سنگین تشکیل داده و لوله‌ها را مسدود می‌کند.';
+    } else if (has('bio', 'acid') || has('bio', 'sulfur') || has('bio', 'ca')) {
+      cls = 'alert-red'; title = '⛔ ممنوع — نابودی میکروارگانیسم‌ها'; desc = 'اسیدها، گوگرد و نمک‌های غلیظ باعث مرگ باکتری‌ها و قارچ‌های مفید می‌شوند.';
+    } else if (has('humic', 'acid') || has('p', 'mg') || has('sulfur', 'amino')) {
+      cls = 'alert-amber'; title = '⚠️ با احتیاط — تست شیشه انجام شود'; desc = 'در غلظت بالا یا pH پایین احتمال ته‌نشینی یا گیاه‌سوزی وجود دارد؛ ابتدا در یک لیوان آب تست کنید.';
+    }
+    box.innerHTML = `<div class="alert ${cls}"><strong>${title}</strong><br>${desc}</div>`;
+  }
+
+  /* ==================== TAB 6: METEOBLUE ==================== */
+  function buildMbUrl(mode, lat, lon, z) {
+    const slug = `${lat.toFixed(2)}N${lon.toFixed(2)}E1220_Asia%2FTehran`;
+    if (mode === 'precip') return `https://www.meteoblue.com/en/weather/maps/widget/${slug}?windAnimation=0&gust=0&satellite=0&cloudsAndPrecipitation=1&temperature=0&sunshine=0&extremeForecastIndex=0&geoloc=fixed&tempunit=C&windunit=km%252Fh&lengthunit=metric&zoom=${z}&autowidth=auto`;
+    if (mode === 'wind') return `https://www.meteoblue.com/en/weather/maps/widget/${slug}?windAnimation=1&gust=1&satellite=0&cloudsAndPrecipitation=0&temperature=0&sunshine=0&extremeForecastIndex=0&geoloc=fixed&tempunit=C&windunit=km%252Fh&lengthunit=metric&zoom=${z}&autowidth=auto`;
+    if (mode === 'temp') return `https://www.meteoblue.com/en/weather/maps/widget/${slug}?windAnimation=0&gust=0&satellite=0&cloudsAndPrecipitation=0&temperature=1&sunshine=0&extremeForecastIndex=0&geoloc=fixed&tempunit=C&windunit=km%252Fh&lengthunit=metric&zoom=${z}&autowidth=auto`;
+    if (mode === 'agro') return `https://www.meteoblue.com/en/weather/maps/widget/${slug}?windAnimation=1&gust=1&satellite=0&cloudsAndPrecipitation=1&temperature=0&sunshine=0&extremeForecastIndex=1&geoloc=fixed&tempunit=C&windunit=km%252Fh&lengthunit=metric&zoom=${z}&autowidth=auto`;
+    if (mode === 'meteo5') return `https://www.meteoblue.com/en/weather/widget/three/${slug}?geoloc=fixed&nocurrent=0&noforecast=0&days=5&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&layout=bright`;
+    if (mode === 'days14' || mode === 'daily') return `https://www.meteoblue.com/en/weather/widget/daily/${slug}?geoloc=fixed&days=7&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&precipunit=MILLIMETER&coloured=coloured&pictoicon=1&maxtemperature=1&mintemperature=1&windspeed=1&windgust=1&humidity=1&precipitation=1&precipitationprobability=1&layout=light`;
+    return `https://www.meteoblue.com/en/weather/widget/three/${slug}?geoloc=fixed&nocurrent=0&noforecast=0&days=4&tempunit=CELSIUS&windunit=KILOMETER_PER_HOUR&layout=bright`;
+  }
+  function updateMeteoblue() {
+    const { lat, lon, zoom, mode } = state.mb;
+    const webSlug = `${lat.toFixed(2)}N${lon.toFixed(2)}E`;
+    const caps = {
+      precip: '🌧️ بارندگی و ابر متابلو', daily: '📅 پیش‌بینی ۷ روزه متابلو', three: '🕒 پیش‌بینی ۳ ساعته متابلو',
+      wind: '💨 باد و تندباد متابلو', temp: '🌡️ نقشه دما متابلو',
+      agro: '🚜 کشاورزی و سم‌پاشی (باد، تندباد و بارندگی)', meteo5: '📊 متئوگرام ۵ روزه متابلو', days14: '📆 پیش‌بینی ۱۴ روزه متابلو'
+    };
+    const extMap = {
+      agro: `https://www.meteoblue.com/en/weather/forecast/agronomy/${webSlug}`,
+      meteo5: `https://www.meteoblue.com/en/weather/forecast/meteogramfive/${webSlug}`,
+      days14: `https://www.meteoblue.com/en/weather/14-days/${webSlug}`
+    };
+    $('mb-view-caption').innerHTML = `نمای فعال: <b>${caps[mode] || caps.precip}</b>`;
+    $('mb-ext-open').href = extMap[mode] || `https://www.meteoblue.com/en/weather/maps/${webSlug}#coords=${zoom}/${lat.toFixed(2)}/${lon.toFixed(2)}`;
+    $('mb-mode-chips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x.dataset.mb === mode));
+    $('mb-loader').classList.remove('hidden');
+    const ifr = $('mb-iframe');
+    ifr.onload = () => $('mb-loader').classList.add('hidden');
+    ifr.src = buildMbUrl(mode, lat, lon, zoom);
+  }
+
+  /* ==================== ISOLATED INIT ==================== */
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Storage & Header
+    try {
+      loadStorage(); updateHeader(); fetchHeaderWeather();
+      setInterval(fetchHeaderWeather, 15 * 60 * 1000);
+      $('hdr-weather-btn').addEventListener('click', () => switchTab('weather'));
+    } catch (e) { console.error(e); }
+
+    // 2. Navigation
+    try {
+      $('bottom-nav').addEventListener('click', e => { const b = e.target.closest('.nav-btn'); if (b) switchTab(b.dataset.tab); });
+      $('home-switch').addEventListener('click', e => { const b = e.target.closest('.home-switch-btn'); if (b) switchHomeView(b.dataset.hview); });
+    } catch (e) { console.error(e); }
+
+    // 3. Populate Lists
+    try {
+      const cropHtml = CROPS_46.map(c => `<option value="${c}">${c}</option>`).join('');
+      $('fm-crop').innerHTML = cropHtml;
+      $('pest-crop').innerHTML = cropHtml;
+      $('fc-crop').innerHTML = cropHtml;
+      $('pest-sym-chips').innerHTML = SYMPTOMS.map(s => `<button type="button" class="chip" data-sym="${s}">${s}</button>`).join('');
+      const mixHtml = FERT_DB.map(f => `<option value="${f[0]}">${f[0]}</option>`).join('');
+      $('mix-a').innerHTML = mixHtml; $('mix-b').innerHTML = mixHtml; $('mix-b').selectedIndex = 20;
+      renderFarmsList(); syncFarmSelectors(); renderPestBank(''); renderFertEnc();
+    } catch (e) { console.error(e); }
+
+    // 4. Farms & Logbook
+    try {
+      $('btn-add-farm-quick').addEventListener('click', () => openFarmModal(null, null));
+      $('btn-fm-close').addEventListener('click', () => $('farm-modal').classList.add('hidden'));
+      $('fm-area').addEventListener('input', () => {
+        const v = Math.max(0, Number($('fm-area').value) || 0);
+        $('fm-ha-live').textContent = `${toFa((v / 10000).toFixed(2))} هکتار`;
+      });
+      $('btn-fm-save').addEventListener('click', () => {
+        const name = ($('fm-name').value || '').trim() || 'مزرعه بدون نام';
+        const crop = $('fm-crop').value, soil = ($('fm-soil').value || '').trim();
+        const areaSqm = Math.max(1, Number($('fm-area').value) || 1000);
+        const note = ($('fm-note').value || '').trim();
+        if (state.editFarmId) {
+          const f = state.farms.find(x => x.id === state.editFarmId);
+          if (f) { f.name = name; f.crop = crop; f.soil = soil; f.areaSqm = areaSqm; f.note = note; }
+        } else {
+          const nf = { id: 'f_' + Date.now(), name, crop, soil, areaSqm, note, coords: state.pendingCoords, logs: [] };
+          state.farms.push(nf); state.activeFarmId = nf.id;
+        }
+        $('farm-modal').classList.add('hidden');
+        stopMap1Draw(); saveStorage(); toast('مزرعه ذخیره شد ✅');
+      });
+      $('farms-list-wrap').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.fact) { state.activeFarmId = b.dataset.fact; saveStorage(); toast('مزرعه فعال انتخاب شد ✅'); }
+        else if (b.dataset.fedit) { const f = state.farms.find(x => x.id === b.dataset.fedit); if (f) openFarmModal(f.coords, f); }
+        else if (b.dataset.fdel) {
+          state.farms = state.farms.filter(x => x.id !== b.dataset.fdel);
+          if (state.activeFarmId === b.dataset.fdel) state.activeFarmId = state.farms[0]?.id || null;
+          saveStorage(); toast('مزرعه حذف شد.');
+        }
+      });
+      $('log-type').addEventListener('change', () => $('log-phi-group').classList.toggle('hidden', $('log-type').value !== 'سم‌پاشی'));
+      $('btn-log-add').addEventListener('click', () => {
+        const f = getActiveFarm(); if (!f) return;
+        const type = $('log-type').value, note = ($('log-note').value || '').trim();
+        const phiEnd = type === 'سم‌پاشی' ? addDaysJalali($('log-phi').value || 14) : '';
+        f.logs = f.logs || [];
+        f.logs.unshift({ type, note, date: formatJalali(new Date()), phiEnd });
+        $('log-note').value = ''; saveStorage(); toast('در دفترچه ثبت شد ✅');
+      });
+      $('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ farms: state.farms, activeFarmId: state.activeFarmId }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'daraq_farms_backup.json'; a.click();
+        toast('پشتیبان JSON دانلود شد ✅');
+      });
+      $('in-import-json').addEventListener('change', e => {
+        const file = e.target.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const d = JSON.parse(ev.target.result);
+            if (Array.isArray(d.farms)) { state.farms = d.farms; state.activeFarmId = d.activeFarmId || d.farms[0]?.id || null; saveStorage(); toast('پشتیبان بازیابی شد ✅'); }
+          } catch (err) { toast('فایل JSON نامعتبر است.'); }
+        };
+        r.readAsText(file);
+      });
+    } catch (e) { console.error(e); }
+
+    // 5. Map 1 & Soil
+    try {
+      map1 = new SimpleTileMap($('map1-box'), {
+        lat: DARAQ_LAT, lon: DARAQ_LON, zoom: 14,
+        onTap: (lat, lon) => {
+          if (state.m1.drawing) { state.m1.pts.push([lat, lon]); updateMap1DrawUI(); }
+          else if (state.m1.soilTap) { state.m1.soilTap = false; $('map1-banner').classList.add('hidden'); analyzeSoilAt(lat, lon); }
+        },
+        onOverlay: m => {
+          let svg = '';
+          state.farms.forEach(f => {
+            if (!f.coords || f.coords.length < 3) return;
+            const pts = f.coords.map(c => m.latLonToPx(c[0], c[1]).join(',')).join(' ');
+            svg += `<polygon points="${pts}" fill="rgba(34,197,94,0.25)" stroke="${f.id === state.activeFarmId ? '#22c55e' : '#38bdf8'}" stroke-width="2.5"/>`;
+          });
+          if (state.m1.pts.length) {
+            const px = state.m1.pts.map(c => m.latLonToPx(c[0], c[1]));
+            if (px.length >= 2) svg += `<polygon points="${px.map(p => p.join(',')).join(' ')}" fill="rgba(234,179,8,0.28)" stroke="#facc15" stroke-width="2.5"/>`;
+            px.forEach(p => { svg += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ef4444" stroke="#fff" stroke-width="2"/>`; });
+          }
+          m.svg.innerHTML = svg;
+        }
+      });
+      $('m1-base-btns').addEventListener('click', e => {
+        const b = e.target.closest('[data-base]'); if (!b) return;
+        map1.base = b.dataset.base;
+        $('m1-base-btns').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
+        map1.render();
+      });
+      document.querySelectorAll('[data-m1]').forEach(b => b.addEventListener('click', () => {
+        const a = b.dataset.m1;
+        if (a === 'zin') map1.setView(map1.lat, map1.lon, map1.zoom + 1);
+        else if (a === 'zout') map1.setView(map1.lat, map1.lon, map1.zoom - 1);
+        else if (a === 'home') map1.setView(DARAQ_LAT, DARAQ_LON, 14);
+      }));
+      $('btn-m1-draw').addEventListener('click', startMap1Draw);
+      $('btn-m1-undo').addEventListener('click', () => { state.m1.pts.pop(); updateMap1DrawUI(); });
+      $('btn-m1-cancel').addEventListener('click', stopMap1Draw);
+      $('btn-m1-save').addEventListener('click', () => {
+        if (state.m1.pts.length < 3) { toast('حداقل ۳ نقطه ثبت کنید.'); return; }
+        openFarmModal([...state.m1.pts], null);
+      });
+      $('btn-m1-soil').addEventListener('click', () => {
+        stopMap1Draw(); state.m1.soilTap = true;
+        $('map1-banner').textContent = 'روی هر نقطه از نقشه لمس کنید تا نوع خاک آنالیز شود.';
+        $('map1-banner').classList.remove('hidden');
+      });
+      $('btn-soil-center').addEventListener('click', () => {
+        const f = getActiveFarm();
+        const [la, lo] = f?.coords?.length ? centroid(f.coords) : [map1.lat, map1.lon];
+        analyzeSoilAt(la, lo);
+      });
+      $('btn-soil-ribbon').addEventListener('click', () => $('soil-ribbon-box').classList.toggle('hidden'));
+      $('btn-rib-calc').addEventListener('click', () => {
+        const q1 = $('rib-q1').value, q2 = $('rib-q2').value, q3 = $('rib-q3').value;
+        let tex = 'لومی متعادل';
+        if (q1 === 'no') tex = 'شنی سبک';
+        else if (q2 === 'long') tex = q3 === 'gritty' ? 'رس شنی' : 'رسی سنگین';
+        else if (q2 === 'med') tex = q3 === 'smooth' ? 'لوم رس سیلتی' : 'لوم رسی';
+        else tex = q3 === 'gritty' ? 'لوم شنی' : (q3 === 'smooth' ? 'لوم سیلتی' : 'لومی متعادل');
+        applySoilData(tex, '7.8', 'آفلاین', '', '', '', 'آزمون گِل و فیتیله');
+        $('soil-ribbon-box').classList.add('hidden');
+        toast('بافت خاک تشخیص داده شد ✅');
+      });
+      $('btn-soil-save').addEventListener('click', () => {
+        const f = getActiveFarm();
+        if (!f) { toast('ابتدا در بخش مزارع من یک مزرعه ثبت و فعال کنید.'); return; }
+        if (!state.soil.tex) { toast('ابتدا آنالیز یا آزمون خاک را انجام دهید.'); return; }
+        f.soil = state.soil.tex; saveStorage(); toast('نوع خاک روی مزرعه ذخیره شد ✅');
+      });
+    } catch (e) { console.error(e); }
+
+    // 6. Tab 2: 100% Manual Measure
+    try {
+      map2 = new SimpleTileMap($('map2-box'), {
+        lat: DARAQ_LAT, lon: DARAQ_LON, zoom: 15,
+        onTap: (lat, lon) => { if (state.meas.mode === 'tap') { state.meas.pts.push([lat, lon]); updateMeasureUI(); } },
+        onOverlay: m => {
+          const pts = state.meas.pts;
+          let svg = '';
+          if (pts.length) {
+            const px = pts.map(c => m.latLonToPx(c[0], c[1]));
+            if (px.length >= 3) svg += `<polygon points="${px.map(p => p.join(',')).join(' ')}" fill="rgba(34,197,94,0.28)" stroke="#22c55e" stroke-width="2.5"/>`;
+            else if (px.length === 2) svg += `<line x1="${px[0][0]}" y1="${px[0][1]}" x2="${px[1][0]}" y2="${px[1][1]}" stroke="#22c55e" stroke-width="2.5"/>`;
+            for (let i = 0; i < pts.length; i++) {
+              if (i === pts.length - 1 && pts.length < 3) break;
+              const j = (i + 1) % pts.length;
+              const dist = Math.round(haversine(pts[i], pts[j]));
+              const mx = (px[i][0] + px[j][0]) / 2, my = (px[i][1] + px[j][1]) / 2;
+              svg += `<rect x="${mx - 24}" y="${my - 10}" width="48" height="18" rx="5" fill="rgba(17,24,39,0.84)"/><text x="${mx}" y="${my + 3}" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">${dist}m</text>`;
+            }
+            px.forEach((p, idx) => {
+              svg += `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#ef4444" stroke="#fff" stroke-width="2"/><text x="${p[0]}" y="${p[1] + 3.5}" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">${toFa(idx + 1)}</text>`;
+            });
+          }
+          m.svg.innerHTML = svg;
+        }
+      });
+      $('meas-subtabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-msub]'); if (!b) return;
+        $('meas-subtabs').querySelectorAll('.subtab').forEach(x => x.classList.toggle('active', x === b));
+        $('msub-map').classList.toggle('hidden', b.dataset.msub !== 'map');
+        $('msub-manual').classList.toggle('hidden', b.dataset.msub !== 'manual');
+        if (b.dataset.msub === 'map' && map2) setTimeout(() => map2.render(), 40);
+      });
+      const toggleJerib = () => {
+        state.jeribSize = state.jeribSize === 1000 ? 4000 : 1000;
+        updateJeribLabels(); updateMeasureUI();
+        if (state.meas.lastManualSqm > 0) calcManualShape();
+      };
+      $('btn-jerib-toggle').addEventListener('click', toggleJerib);
+      $('btn-jerib-toggle2').addEventListener('click', toggleJerib);
+      $('meas-mode-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-mmode]'); if (!b) return;
+        state.meas.mode = b.dataset.mmode;
+        $('meas-mode-chips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
+        $('map2-cross').classList.toggle('hidden', state.meas.mode !== 'cross');
+      });
+      $('m2-base-btns').addEventListener('click', e => {
+        const b = e.target.closest('[data-m2base]'); if (!b) return;
+        map2.base = b.dataset.m2base;
+        $('m2-base-btns').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
+        map2.render();
+      });
+      const setMap2Fs = on => {
+        state.meas.fullscreen = on;
+        $('map2-box').classList.toggle('fullscreen', on);
+        $('map2-fs-bar').classList.toggle('hidden', !on);
+        setTimeout(() => map2.render(), 50);
+      };
+      $('btn-m2-fs-add').addEventListener('click', () => { state.meas.pts.push([map2.lat, map2.lon]); updateMeasureUI(); });
+      $('btn-m2-fs-undo').addEventListener('click', () => { state.meas.pts.pop(); updateMeasureUI(); });
+      $('btn-m2-fs-exit').addEventListener('click', () => setMap2Fs(false));
+      document.querySelectorAll('[data-m2]').forEach(b => b.addEventListener('click', () => {
+        const a = b.dataset.m2;
+        if (a === 'zin') map2.setView(map2.lat, map2.lon, map2.zoom + 1);
+        else if (a === 'zout') map2.setView(map2.lat, map2.lon, map2.zoom - 1);
+        else if (a === 'home') map2.setView(DARAQ_LAT, DARAQ_LON, 15);
+        else if (a === 'fs') setMap2Fs(!state.meas.fullscreen);
+      }));
+      $('btn-meas-add').addEventListener('click', () => { state.meas.pts.push([map2.lat, map2.lon]); updateMeasureUI(); });
+      $('btn-meas-undo').addEventListener('click', () => { state.meas.pts.pop(); updateMeasureUI(); });
+      $('btn-meas-clear').addEventListener('click', () => { state.meas.pts = []; updateMeasureUI(); });
+      $('btn-meas-save').addEventListener('click', () => {
+        if (state.meas.pts.length < 3) { toast('حداقل ۳ گوشه ثبت کنید.'); return; }
+        openFarmModal([...state.meas.pts], null);
+      });
+      $('btn-toggle-sides').addEventListener('click', () => $('meas-sides-wrap').classList.toggle('hidden'));
+      $('meas-sides-wrap').addEventListener('click', e => {
+        const b = e.target.closest('[data-mdel]'); if (!b) return;
+        state.meas.pts.splice(Number(b.dataset.mdel), 1); updateMeasureUI();
+      });
+      $('man-shape-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-shape]'); if (!b) return;
+        state.meas.shape = b.dataset.shape;
+        $('man-shape-chips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
+        $('man-err').classList.add('hidden');
+        const sh = state.meas.shape;
+        $('mlbl-a').textContent = sh === 'rect' ? 'طول (متر)' : 'ضلع اول (متر)';
+        $('mlbl-b').textContent = sh === 'rect' ? 'عرض (متر)' : 'ضلع دوم (متر)';
+        $('man-row-cd').classList.toggle('hidden', sh === 'rect');
+        $('man-grp-d').classList.toggle('hidden', sh === 'tri');
+        $('man-grp-diag').classList.toggle('hidden', sh !== 'quaddiag');
+      });
+      $('btn-man-calc').addEventListener('click', calcManualShape);
+      $('btn-man-save').addEventListener('click', () => {
+        calcManualShape();
+        if (state.meas.lastManualSqm <= 0) { toast('ابتدا ابعاد معتبر وارد کنید.'); return; }
+        openFarmModal(null, null, state.meas.lastManualSqm);
+      });
+    } catch (e) { console.error(e); }
+
+    // 7. Tab 3: Pest Clinic
+    try {
+      $('pest-subtabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-psub]'); if (!b) return;
+        $('pest-subtabs').querySelectorAll('.subtab').forEach(x => x.classList.toggle('active', x === b));
+        $('psub-ai').classList.toggle('hidden', b.dataset.psub !== 'ai');
+        $('psub-bank').classList.toggle('hidden', b.dataset.psub !== 'bank');
+      });
+      $('pest-organ-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-organ]'); if (!b) return;
+        state.pest.organ = b.dataset.organ;
+        $('pest-organ-chips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
+      });
+      $('pest-sym-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-sym]'); if (!b) return;
+        const s = b.dataset.sym;
+        if (state.pest.syms.has(s)) { state.pest.syms.delete(s); b.classList.remove('active'); }
+        else { state.pest.syms.add(s); b.classList.add('active'); }
+      });
+      $('in-pest-cam').addEventListener('change', e => { if (e.target.files[0]) addPestPhoto(e.target.files[0]); e.target.value = ''; });
+      $('in-pest-gal').addEventListener('change', e => { Array.from(e.target.files).forEach(addPestPhoto); e.target.value = ''; });
+      $('pest-thumbs').addEventListener('click', e => {
+        const del = e.target.closest('[data-pdel]');
+        if (del) { state.pest.photos.splice(Number(del.dataset.pdel), 1); renderPestThumbs(); return; }
+        const img = e.target.closest('[data-lb]');
+        if (img) { $('lightbox-img').src = state.pest.photos[Number(img.dataset.lb)].dataUrl; $('lightbox-modal').classList.remove('hidden'); }
+      });
+      $('btn-lb-close').addEventListener('click', () => $('lightbox-modal').classList.add('hidden'));
+      $('btn-pest-diagnose').addEventListener('click', runPestDiagnosis);
+      $('btn-pest-to-log').addEventListener('click', () => {
+        const f = getActiveFarm();
+        if (!f) { toast('ابتدا در تب خانه یک مزرعه ثبت و فعال کنید.'); return; }
+        if (!state.pest.lastReport) return;
+        f.logs = f.logs || [];
+        f.logs.unshift({ type: 'سم‌پاشی', note: state.pest.lastReport, date: formatJalali(new Date()), phiEnd: addDaysJalali(state.pest.lastPhi) });
+        saveStorage(); toast('در دفترچه عملیات مزرعه ثبت شد ✅');
+      });
+      $('btn-pest-followup').addEventListener('click', async () => {
+        const q = ($('in-pest-followup').value || '').trim(); if (!q || !state.pest.lastReport) return;
+        $('in-pest-followup').value = '';
+        const box = $('pest-followup-chat');
+        box.innerHTML += `<div class="msg msg-user">${esc(q)}</div>`; box.scrollTop = box.scrollHeight;
+        try {
+          const ans = await callGemini([{ text: `گزارش قبلی: ${state.pest.lastReport}\nسؤال تکمیلی: ${q}` }], 'پاسخ کوتاه و تخصصی فارسی به کشاورز بده.', false);
+          box.innerHTML += `<div class="msg msg-bot">${esc(ans)}</div>`;
+        } catch (err) { box.innerHTML += `<div class="msg msg-bot">خطا در ارتباط با سرور.</div>`; }
+        box.scrollTop = box.scrollHeight;
+      });
+      $('pest-bank-search').addEventListener('input', e => renderPestBank(e.target.value));
+    } catch (e) { console.error(e); }
+
+    // 8. Tab 4: Fertilizer
+    try {
+      $('fert-subtabs').addEventListener('click', e => {
+        const b = e.target.closest('[data-fsub]'); if (!b) return;
+        $('fert-subtabs').querySelectorAll('.subtab').forEach(x => x.classList.toggle('active', x === b));
+        ['calc', 'enc', 'mix'].forEach(k => $('fsub-' + k).classList.toggle('hidden', k !== b.dataset.fsub));
+      });
+      $('fc-farm-sel').addEventListener('change', e => {
+        const f = state.farms.find(x => x.id === e.target.value); if (!f) return;
+        $('fc-crop').value = f.crop; $('fc-area').value = (f.areaSqm / 10000).toFixed(2);
+        if (f.soil) $('fc-soil').value = f.soil;
+      });
+      $('btn-fc-run').addEventListener('click', async () => {
+        const crop = $('fc-crop').value, area = Number($('fc-area').value) || 1;
+        const soil = $('fc-soil').value, irrig = $('fc-irrig').value, stage = $('fc-stage').value, goal = $('fc-goal').value, style = $('fc-style').value;
+        const out = $('fc-result'); out.classList.remove('hidden'); out.textContent = '⏳ در حال طراحی برنامه کوددهی...';
+        try {
+          out.textContent = await callGemini([{ text: `برنامه کوددهی دقیق برای ${area} هکتار ${crop} در اقلیم درق (خاک ${soil}، آبیاری ${irrig}، مرحله ${stage}، هدف ${goal}، سبک ${style}) با مقادیر کل زمین، زمان‌بندی و هشدار اختلاط بنویس.` }], 'متخصص تغذیه گیاهی در خاک آهکی خراسان شمالی.', false);
+        } catch (err) {
+          out.textContent = `[برنامه پشتیبان آفلاین — عدم دسترسی به اینترنت]\nبرای ${toFa(area)} هکتار ${crop}:\n• هیومیک اسید: ${toFa(Math.round(area * 5))} کیلوگرم در آب آبیاری\n• NPK متناسب با مرحله: ${toFa(Math.round(area * 15))} کیلوگرم\n• کلات آهن EDDHA ۶٪ (خاک آهکی درق): ${toFa(Math.round(area * 3))} کیلوگرم\n⚠️ کودهای کلسیمی را جداگانه مصرف کنید.`;
+        }
+      });
+      $('fert-search').addEventListener('input', renderFertEnc);
+      $('fert-cat-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-fcat]'); if (!b) return;
+        $('fert-cat-chips').querySelectorAll('.chip').forEach(x => x.classList.toggle('active', x === b));
+        renderFertEnc();
+      });
+      $('btn-mix-check').addEventListener('click', checkMixing);
+    } catch (e) { console.error(e); }
+
+    // 9. Tab 5: Standalone AI Advisor
+    try {
+      $('btn-ai-clear').addEventListener('click', () => {
+        $('ai-chat-box').innerHTML = '<div class="msg msg-bot">گفتگو پاک شد. سؤال جدید خود را بپرسید 🌱</div>';
+      });
+      $('ai-quick-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-q]'); if (!b) return;
+        $('in-ai-msg').value = b.dataset.q; $('btn-ai-send').click();
+      });
+      $('in-ai-img').addEventListener('change', e => {
+        const file = e.target.files[0]; if (!file) return;
+        compressImage(file, 960, (du, b64) => {
+          state.ai.imgBase64 = b64;
+          $('ai-img-preview').innerHTML = '<span class="badge badge-green">📷 عکس پیوست شد</span>';
+          $('ai-img-preview').classList.remove('hidden');
+        });
+        e.target.value = '';
+      });
+      $('btn-ai-send').addEventListener('click', async () => {
+        const q = ($('in-ai-msg').value || '').trim(); if (!q && !state.ai.imgBase64) return;
+        $('in-ai-msg').value = '';
+        const box = $('ai-chat-box');
+        box.innerHTML += `<div class="msg msg-user">${esc(q || '📷 تصویر ارسالی')}</div>`; box.scrollTop = box.scrollHeight;
+        const f = getActiveFarm();
+        const ctx = ($('ai-use-farm').checked && f) ? `\n[مزرعه فعال: ${f.name}، محصول ${f.crop}، مساحت ${Math.round(f.areaSqm)} م²، خاک ${f.soil || 'آهکی درق'}]` : '';
+        const parts = [{ text: (q || 'این تصویر کشاورزی را بررسی کن') + ctx }];
+        if (state.ai.imgBase64) { parts.push({ inlineData: { mimeType: 'image/jpeg', data: state.ai.imgBase64 } }); state.ai.imgBase64 = null; $('ai-img-preview').classList.add('hidden'); }
+        try {
+          const ans = await callGemini(parts, 'مهندس مشاور کشاورزی منطقه درق خراسان شمالی. پاسخ‌ها ساده، عملی و فارسی باشد.', false);
+          box.innerHTML += `<div class="msg msg-bot">${esc(ans)}</div>`;
+        } catch (err) { box.innerHTML += '<div class="msg msg-bot">خطا در ارتباط با سرور هوش مصنوعی.</div>'; }
+        box.scrollTop = box.scrollHeight;
+      });
+    } catch (e) { console.error(e); }
+
+    // 10. Tab 6: Meteoblue
+    try {
+      $('mb-mode-chips').addEventListener('click', e => {
+        const b = e.target.closest('[data-mb]'); if (!b) return;
+        state.mb.mode = b.dataset.mb; updateMeteoblue();
+      });
+      const setMbFs = on => {
+        state.mb.fullscreen = on;
+        $('mb-frame-wrap').classList.toggle('fullscreen', on);
+        $('btn-mb-fs-exit').classList.toggle('hidden', !on);
+      };
+      $('btn-mb-fs-exit').addEventListener('click', () => setMbFs(false));
+      $('mb-bottom-btns').addEventListener('click', e => {
+        const b = e.target.closest('[data-mb-extra]'); if (!b) return;
+        const ex = b.dataset.mbExtra;
+        if (ex === 'fullscreen') { setMbFs(true); return; }
+        state.mb.mode = ex; updateMeteoblue();
+      });
+      $('mb-zoom-sel').addEventListener('change', () => { state.mb.zoom = Number($('mb-zoom-sel').value) || 8; updateMeteoblue(); });
+      $('mb-loc-sel').addEventListener('change', () => {
+        const f = state.farms.find(x => x.id === $('mb-loc-sel').value);
+        if (f?.coords?.length) { const c = centroid(f.coords); state.mb.lat = c[0]; state.mb.lon = c[1]; }
+        else { state.mb.lat = DARAQ_LAT; state.mb.lon = DARAQ_LON; }
+        updateMeteoblue();
+      });
+    } catch (e) { console.error(e); }
+
+    window.addEventListener('resize', () => {
+      if (state.tab === 'home' && state.homeView === 'map' && map1) map1.render();
+      if (state.tab === 'measure' && map2) map2.render();
+    });
+  });
+})();
+</script>
+</body>
+</html>
